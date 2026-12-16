@@ -55,7 +55,7 @@ const FeaturedImages = () => {
                   isShort ? 'aspect-square mt-6' : 'aspect-square'
                 }`}
               >
-                <img 
+                <img loading="lazy" decoding="async" 
                   src={img} 
                   alt={`Featured Image ${index + 1}`} 
                   className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-700"

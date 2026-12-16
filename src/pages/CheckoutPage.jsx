@@ -1,15 +1,41 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import Seo from '../components/Seo';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { CheckCircle2, ChevronDown, CheckCircle, Sparkles, Heart, MessageCircle, Minus, Plus } from 'lucide-react';
+import { CheckCircle2, Sparkles, Heart, MessageCircle, Minus, Plus, Copy, Instagram } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { sendOrderEmail } from '../services/emailService';
+
+const ZALO_URL = 'https://zalo.me/0339267766';
+const INSTAGRAM_URL = 'https://ig.me/m/tiemquatang1998';
+const MESSENGER_URL = 'https://m.me/tiemquatang1998.official';
+const STORE_ADDRESS = '16C ngõ 14 Hậu Ái, Sơn Đồng, Hà Nội';
+const PHONE_REGEX = /^0(3|5|7|8|9)[0-9]{8}$/;
+
+const inputClass = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-base focus:ring-2 focus:ring-[#8b1a1a]/20 focus:border-[#8b1a1a] outline-none transition-all placeholder:text-gray-400 bg-white';
+const labelClass = 'block text-sm font-bold text-[#2c3e50] mb-1.5';
+
+const parsePrice = (priceVal) => {
+  if (!priceVal) return 0;
+  if (typeof priceVal === 'number') return priceVal;
+  return parseInt(priceVal.toString().replace(/\D/g, '')) || 0;
+};
+
+const describeItem = (item) => {
+  if (item.isCustomBox) {
+    const boxName = item.box?.name || 'Hộp mặc định';
+    const internalItems = (item.items || []).map(i => `${i.name} (x${i.quantity || 1})`).join(', ');
+    const cardInfo = item.card ? ` - Thiệp: ${item.card.name}` : '';
+    const msgInfo = item.message ? ` - Lời nhắn: "${item.message}"` : '';
+    return `[TỰ LÀM HỘP QUÀ] ${boxName}: {${internalItems}}${cardInfo}${msgInfo}`;
+  }
+  return item.name;
+};
 
 const CheckoutPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { cartItems, formatPrice, updateQuantity } = useCart();
+  const { cartItems, formatPrice, updateQuantity, removeItems } = useCart();
 
-  // Filter items if navigating from CartPage with selected specific items
   const selectedCartIds = location.state?.selectedItems || [];
   const checkoutItems = selectedCartIds.length > 0
     ? cartItems.filter(item => selectedCartIds.includes(item.cartId))
@@ -17,198 +43,114 @@ const CheckoutPage = () => {
 
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSending, setIsSending] = useState(false);
+  const [orderText, setOrderText] = useState('');
+  const [orderId, setOrderId] = useState('');
+  const [copied, setCopied] = useState(false);
 
-  const [localQuantities, setLocalQuantities] = useState({});
-
-  // Form States
-  const [deliveryMethod, setDeliveryMethod] = useState('delivery'); // 'delivery' or 'pickup'
+  const [deliveryMethod, setDeliveryMethod] = useState('delivery');
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
   const [address, setAddress] = useState('');
   const [note, setNote] = useState('');
-  const [expectedDate, setExpectedDate] = useState('');
-  const [isExpress, setIsExpress] = useState(false);
 
-  // Payment States
-  const [paymentMethod, setPaymentMethod] = useState(''); // 'cod' or 'transfer'
-  const [hasConfirmedTransfer, setHasConfirmedTransfer] = useState(false);
-
-  // Address Dropdown States
-  const [provinces, setProvinces] = useState([]);
-  const [districts, setDistricts] = useState([]);
-  const [wards, setWards] = useState([]);
-  const [selectedProvince, setSelectedProvince] = useState('');
-  const [selectedDistrict, setSelectedDistrict] = useState('');
-  const [selectedWard, setSelectedWard] = useState('');
-
-  // Discount
-  const [discountCode, setDiscountCode] = useState('');
-
-  useEffect(() => {
-    fetch('https://provinces.open-api.vn/api/?depth=3')
-      .then(res => res.json())
-      .then(data => setProvinces(data))
-      .catch(err => console.error("Could not fetch provinces", err));
-  }, []);
-
-  const handleProvinceChange = (e) => {
-    const code = e.target.value;
-    setSelectedProvince(code);
-    const p = provinces.find(p => p.code == code);
-    setDistricts(p ? p.districts : []);
-    setWards([]);
-    setSelectedDistrict('');
-    setSelectedWard('');
-  };
-
-  const handleDistrictChange = (e) => {
-    const code = e.target.value;
-    setSelectedDistrict(code);
-    const d = districts.find(d => d.code == code);
-    setWards(d ? d.wards : []);
-    setSelectedWard('');
-  };
-
-  const checkIsCentralHanoi = () => {
-    if (!selectedProvince || !selectedDistrict) return false;
-    const p = provinces.find(p => p.code == selectedProvince);
-    if (!p || !p.name.includes('Hà Nội')) return false;
-    const d = districts.find(d => d.code == selectedDistrict);
-    if (!d) return false;
-    const centrals = ["Ba Đình", "Hoàn Kiếm", "Tây Hồ", "Long Biên", "Cầu Giấy", "Đống Đa", "Hai Bà Trưng", "Hoàng Mai", "Thanh Xuân", "Hà Đông", "Bắc Từ Liêm", "Nam Từ Liêm"];
-    return centrals.some(c => d.name.includes(c));
-  };
-  const isCentralHanoi = checkIsCentralHanoi();
-
-  useEffect(() => {
-    if (isExpress && !isCentralHanoi) {
-      setIsExpress(false);
-    }
-  }, [selectedDistrict, selectedProvince, isCentralHanoi]);
-
-  // Calculations
-  const parsePrice = (priceVal) => {
-    if (!priceVal) return 0;
-    if (typeof priceVal === 'number') return priceVal;
-    return parseInt(priceVal.toString().replace(/\D/g, ''));
-  };
-
+  // Tính tiền
   const subtotal = checkoutItems.reduce((total, item) => total + (parsePrice(item.price) * item.quantity), 0);
 
-  // Group items by name to calculate "Buy 10 Get 1 Free" discount per product
+  // Ưu đãi Mua 10 Tặng 1 (tính theo từng sản phẩm)
   const getBuy10Get1Discount = () => {
     const groups = {};
     checkoutItems.forEach(item => {
-      const name = item.name;
       const priceVal = parsePrice(item.price);
-      if (!groups[name]) {
-        groups[name] = {
-          totalQuantity: 0,
-          minPrice: priceVal,
-        };
-      }
-      groups[name].totalQuantity += item.quantity;
-      if (priceVal < groups[name].minPrice) {
-        groups[name].minPrice = priceVal;
-      }
+      if (!groups[item.name]) groups[item.name] = { totalQuantity: 0, minPrice: priceVal };
+      groups[item.name].totalQuantity += item.quantity;
+      if (priceVal < groups[item.name].minPrice) groups[item.name].minPrice = priceVal;
     });
 
     let totalDiscount = 0;
     const upsellNotes = [];
     const rewardNotes = [];
-
     Object.entries(groups).forEach(([name, data]) => {
       const freeCount = Math.floor(data.totalQuantity / 10);
       if (freeCount > 0) {
         totalDiscount += freeCount * data.minPrice;
         rewardNotes.push(`Đã áp dụng ưu đãi Mua ${freeCount * 10} Tặng ${freeCount} cho "${name}" (Tiết kiệm ${formatPrice(freeCount * data.minPrice)})`);
-      } else {
-        const remainder = data.totalQuantity % 10;
-        if (remainder === 9) {
-          upsellNotes.push(`Mua thêm 1 sản phẩm "${name}" nữa để nhận ngay ưu đãi Mua 10 Tặng 1!`);
-        }
+      } else if (data.totalQuantity % 10 === 9) {
+        upsellNotes.push(`Mua thêm 1 sản phẩm "${name}" nữa để nhận ưu đãi Mua 10 Tặng 1!`);
       }
     });
-
     return { totalDiscount, upsellNotes, rewardNotes };
   };
 
-  const { totalDiscount: buy10Get1Discount, upsellNotes, rewardNotes } = getBuy10Get1Discount();
-  const discountAmount = buy10Get1Discount;
+  const { totalDiscount: discountAmount, upsellNotes, rewardNotes } = getBuy10Get1Discount();
   const shippingFee = deliveryMethod === 'pickup' ? 0 : ((subtotal - discountAmount) >= 399000 ? 0 : 20000);
   const finalTotal = subtotal + shippingFee - discountAmount;
 
-  // Validate info
-  const isDeliveryInfoValid = deliveryMethod === 'pickup'
-    ? (customerName.trim() !== '' && /^0(3|5|7|8|9)[0-9]{8}$/.test(phone))
-    : (customerName.trim() !== '' && address.trim() !== '' && selectedProvince && selectedDistrict && selectedWard && /^0(3|5|7|8|9)[0-9]{8}$/.test(phone));
+  const isFormValid = customerName.trim() !== '' && PHONE_REGEX.test(phone) &&
+    (deliveryMethod === 'pickup' || address.trim() !== '');
 
-  // Calculate deposit for COD (50% rounded to nearest 50k)
-  const depositAmount = Math.round((finalTotal * 0.5) / 50000) * 50000;
-  const remainingAmount = finalTotal - depositAmount;
+  const buildOrderText = (id, fullAddress) => {
+    const lines = [
+      `ĐƠN HÀNG ${id}`,
+      `Họ tên: ${customerName}`,
+      `SĐT: ${phone}`,
+      `${deliveryMethod === 'pickup' ? 'Nhận tại cửa hàng' : 'Giao tới'}: ${fullAddress}`,
+      '',
+      'Sản phẩm:',
+      ...checkoutItems.map(item => `- ${describeItem(item)} x${item.quantity}${item.driveLink ? ` [Link ảnh: ${item.driveLink}]` : ''}`),
+      '',
+      `Tạm tính: ${formatPrice(subtotal)}`,
+    ];
+    if (discountAmount > 0) lines.push(`Giảm giá: -${formatPrice(discountAmount)}`);
+    lines.push(`Phí ship: ${shippingFee === 0 ? 'Miễn phí' : formatPrice(shippingFee)} (Tiệm sẽ báo lại)`);
+    lines.push(`TỔNG: ${formatPrice(finalTotal)}`);
+    if (note.trim()) lines.push('', `Ghi chú: ${note.trim()}`);
+    return lines.join('\n');
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!isDeliveryInfoValid) return;
-
+    if (!isFormValid || isSending) return;
     setIsSending(true);
 
-    // Construct full address string
-    let fullAddress = address;
-    if (deliveryMethod === 'delivery' && selectedProvince) {
-      const pName = provinces.find(p => p.code == selectedProvince)?.name;
-      const dName = districts.find(d => d.code == selectedDistrict)?.name;
-      const wName = wards.find(w => w.code == selectedWard)?.name;
-      fullAddress = `${address}, ${wName}, ${dName}, ${pName}`;
-    } else {
-      fullAddress = `Nhận tại cửa hàng (Ngõ 76 Kim Hoàng, Vân Canh)`;
-    }
+    const fullAddress = deliveryMethod === 'pickup' ? `Nhận tại cửa hàng (${STORE_ADDRESS})` : address.trim();
+    const id = `ORD_${Date.now()}`;
 
-    // Generate human-readable details for Google Sheets
-    const detailed_items = checkoutItems.map(item => {
-      if (item.isCustomBox) {
-        const boxName = item.box?.name || 'Hộp mặc định';
-        const internalItems = item.items.map(i => `${i.name} (x${i.quantity || 1})`).join(', ');
-        const cardInfo = item.card ? ` - Thiệp: ${item.card.name}` : '';
-        const msgInfo = item.message ? ` - Lời nhắn: "${item.message}"` : '';
-        return `[TỰ LÀM HỘP QUÀ] ${boxName}: {${internalItems}}${cardInfo}${msgInfo}`;
-      }
-      return `${item.name} (x${item.quantity}) ${item.driveLink ? `[Link: ${item.driveLink}]` : ''}`;
-    }).join('\n');
+    const detailed_items = checkoutItems.map(item =>
+      `${describeItem(item)} (x${item.quantity}) ${item.driveLink ? `[Link: ${item.driveLink}]` : ''}`
+    ).join('\n');
 
     const orderData = {
-      id: `ORD_${Date.now()}`,
+      id,
       date: new Date().toLocaleString('vi-VN'),
       customer: {
         name: customerName,
-        phone: phone,
-        email: email,
+        phone,
+        email: '',
         address: fullAddress,
-        note: note,
+        note,
         expectedDate: '',
         isExpress: false
       },
       items: checkoutItems,
-      detailed_items: detailed_items, // Send detailed string for Sheets
-      subtotal: subtotal,
+      detailed_items,
+      subtotal,
       shipping_fee: shippingFee,
       discount: discountAmount,
       total: finalTotal,
       total_formatted: formatPrice(finalTotal),
       deposit: 0,
       remaining: finalTotal,
-      payment_method: 'Zalo',
+      payment_method: 'Chat Zalo/Instagram',
       delivery_method: deliveryMethod,
       status: 'pending'
     };
 
     try {
-      // 1. Upload photos inline
-      const updatedItems = await Promise.all(
+      // 1. Tải ảnh khách đã chọn lên
+      orderData.items = await Promise.all(
         orderData.items.map(async (item) => {
-          let updatedItem = { ...item };
-          if (item.uploadedPhotos && Array.isArray(item.uploadedPhotos) && item.uploadedPhotos.length > 0) {
+          const updatedItem = { ...item };
+          if (Array.isArray(item.uploadedPhotos) && item.uploadedPhotos.length > 0) {
             try {
               const uploadedPaths = await Promise.all(
                 item.uploadedPhotos.map(async (photo) => {
@@ -223,75 +165,98 @@ const CheckoutPage = () => {
                 })
               );
               updatedItem.uploadedPhotos = uploadedPaths.filter(p => p !== null);
-            } catch (err) { console.error("Error upload:", err); }
+            } catch (err) { console.error('Error upload:', err); }
           }
           return updatedItem;
         })
       );
-      orderData.items = updatedItems;
 
-      // 2. Save to local storage
-      const existingOrders = JSON.parse(localStorage.getItem('teamo_orders') || '[]');
-      localStorage.setItem('teamo_orders', JSON.stringify([orderData, ...existingOrders]));
+      // 2. Ghi đơn vào Google Sheets qua API của website (link được giấu ở server)
+      const itemsForSheets = orderData.items.map(item =>
+        item.isCustomBox ? { ...item, name: describeItem(item) } : item
+      );
+      const sheetRes = await fetch('/api/submitOrder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...orderData, items: itemsForSheets })
+      });
+      if (!sheetRes.ok) throw new Error('submitOrder failed: ' + sheetRes.status);
 
-      // 3. Send email notification
+      // 3. Email thông báo (lỗi email không chặn đơn)
       await sendOrderEmail(orderData);
 
-      // 4. Send to Google Sheets
-      const itemsForSheets = orderData.items.map(item => {
-        if (item.isCustomBox) {
-          const boxName = item.box?.name || 'Hộp mặc định';
-          const internalItems = item.items.map(i => `${i.name} (x${i.quantity || 1})`).join(', ');
-          const cardInfo = item.card ? ` - Thiệp: ${item.card.name}` : '';
-          const msgInfo = item.message ? ` - Lời nhắn: "${item.message}"` : '';
-          return {
-            ...item,
-            name: `[TỰ LÀM HỘP QUÀ] ${boxName}: {${internalItems}}${cardInfo}${msgInfo}`
-          };
-        }
-        return item;
-      });
-
-      await fetch('https://script.google.com/macros/s/AKfycbxVED513w1lxzHT-IqFTlUyAbkQZbTJ64bcUYn-UGEqu4qxJZGoeTeCC-Je6KZ37mka6A/exec', {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...orderData,
-          items: itemsForSheets
-        })
-      });
-
-      setIsSending(false);
+      setOrderId(id);
+      setOrderText(buildOrderText(id, fullAddress));
+      removeItems(checkoutItems.map(i => i.cartId));
       setIsSuccess(true);
-
-      // Cleanup cart items that were checked out
-      const remainingCart = cartItems.filter(ci => !checkoutItems.find(chi => chi.cartId === ci.cartId));
-      localStorage.setItem('teamo_cart', JSON.stringify(remainingCart));
-      // Tricky part context doesn't auto-update if we just update localStorage but navigating away handles it typically
     } catch (error) {
-      console.error("Lỗi:", error);
+      console.error('Lỗi:', error);
+      alert('Chưa gửi được đơn. Bạn thử lại hoặc nhắn trực tiếp cho Tiệm qua Zalo nhé.');
+    } finally {
       setIsSending(false);
     }
   };
 
+  const copyOrder = async () => {
+    try {
+      await navigator.clipboard.writeText(orderText);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = orderText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+document.body.removeChild(ta);
+    }
+    setCopied(true);
+  };
+
+  const openChat = async (url) => {
+    await copyOrder();
+    window.open(url, '_blank', 'noopener,noreferrer');
+  };
+
   if (isSuccess) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-gray-50 p-4">
-        <div className="w-20 h-20 bg-[#fef2f2] rounded-full flex items-center justify-center mb-6 text-[#8b1a1a]">
-          <CheckCircle2 size={40} />
-        </div>
-        <h1 className="text-3xl lg:text-4xl font-black text-[#1e3a5f] mb-4 text-center">Đặt Hàng Thành Công!</h1>
-        <p className="text-[#475569] mb-8 max-w-md text-center">
-          Cảm ơn bạn đã tin tưởng Tiệm quà tặng 1998. Đơn hàng của bạn đang được xử lý và sẽ sớm được giao.
-        </p>
-        <div className="flex flex-col sm:flex-row gap-4 items-center justify-center">
-          <a href="https://m.me/tiemquatang1998.official" target="_blank" rel="noopener noreferrer" className="bg-gradient-to-tr from-[#ff605c] to-[#a332fc] text-white px-8 py-3 rounded-full font-bold outline-none hover:opacity-90 transition-opacity shadow-lg shadow-purple-500/20 text-center flex items-center justify-center gap-2">
-            <MessageCircle size={18} fill="currentColor" />
-            Xác nhận đơn hàng qua Messenger
-          </a>
-          <button onClick={() => window.location.href = '/'} className="bg-gray-200 text-gray-700 px-8 py-3 rounded-full font-bold outline-none hover:bg-gray-300 transition-colors shadow-lg">
-            Trở về Trang Chủ
+      <div className="bg-gray-50 min-h-[70vh] px-4 py-8">
+        <div className="max-w-lg mx-auto">
+          <div className="flex flex-col items-center text-center mb-6">
+            <div className="w-16 h-16 bg-[#fef2f2] rounded-full flex items-center justify-center mb-4 text-[#8b1a1a]">
+              <CheckCircle2 size={36} />
+            </div>
+            <h1 className="text-2xl font-black text-[#1e3a5f] mb-2">Đã ghi nhận đơn hàng!</h1>
+            <p className="text-base text-[#475569]">
+              Bước cuối: gửi đơn cho Tiệm qua Zalo hoặc Instagram để được xác nhận và báo phí ship.
+            </p>
+          </div>
+
+          <div className="bg-white border border-gray-100 rounded-2xl p-4 mb-5">
+            <p className="text-sm font-bold text-[#1e3a5f] mb-2">Nội dung đơn ({orderId})</p>
+            <pre className="whitespace-pre-wrap break-words text-sm text-[#475569] font-sans leading-relaxed max-h-64 overflow-y-auto">{orderText}</pre>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <button onClick={() => openChat(ZALO_URL)} className="w-full h-14 rounded-full bg-blue-500 text-white text-lg font-bold shadow-lg flex items-center justify-center gap-2">
+              <MessageCircle size={22} fill="currentColor" />
+              Sao chép đơn &amp; mở Zalo
+            </button>
+            <button onClick={() => openChat(INSTAGRAM_URL)} className="w-full h-14 rounded-full bg-gradient-to-tr from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white text-lg font-bold shadow-lg flex items-center justify-center gap-2">
+              <Instagram size={22} />
+              Sao chép đơn &amp; mở Instagram
+            </button>
+            <button onClick={copyOrder} className="w-full h-12 rounded-full border border-gray-300 bg-white text-base font-semibold text-[#475569] flex items-center justify-center gap-2">
+              <Copy size={18} />
+              {copied ? 'Đã sao chép đơn' : 'Chỉ sao chép đơn'}
+            </button>
+            <a href={MESSENGER_URL} target="_blank" rel="noopener noreferrer" className="text-center text-sm text-gray-500 underline py-2">
+              Hoặc nhắn qua Messenger
+            </a>
+          </div>
+          <p className="text-sm text-gray-500 text-center mt-4">
+            Đơn đã được sao chép sẵn, bạn chỉ cần dán vào khung chat và gửi.
+          </p>
+          <button onClick={() => navigate('/')} className="block mx-auto mt-4 text-base font-semibold text-[#8b1a1a] py-2">
+            Về trang chủ
           </button>
         </div>
       </div>
@@ -301,340 +266,150 @@ const CheckoutPage = () => {
   if (checkoutItems.length === 0) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center bg-gray-50 p-4">
-        <h2 className="text-2xl font-bold mb-4 text-[#1e3a5f]">Không có sản phẩm nào để thanh toán</h2>
-        <button onClick={() => navigate('/bo-suu-tap')} className="bg-[#8b1a1a] text-white px-8 py-3 rounded-full font-bold hover:bg-[#701414] transition-colors shadow-lg">Tiếp tục mua sắm</button>
+        <h2 className="text-xl font-bold mb-4 text-[#1e3a5f] text-center">Chưa có sản phẩm nào để đặt</h2>
+        <button onClick={() => navigate('/bo-suu-tap')} className="bg-[#8b1a1a] text-white px-8 h-12 rounded-full font-bold text-base shadow-lg">Tiếp tục mua sắm</button>
       </div>
     );
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen py-10 md:py-16">
+    <div className="bg-gray-50 min-h-screen py-6 md:py-12">
+      <Seo title="Đặt hàng" description="Điền thông tin nhận hàng để gửi đơn cho Tiệm 1998." path="/checkout" noindex />
       <div className="container-custom max-w-6xl">
-        <h1 className="text-3xl font-bold text-[#1e3a5f] mb-10">Thanh toán</h1>
+        <h1 className="text-2xl md:text-3xl font-bold text-[#1e3a5f] mb-6">Đặt hàng</h1>
 
-        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14">
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12">
+          {/* Thông tin nhận hàng */}
+          <div className="lg:col-span-7 space-y-5">
+            <h2 className="text-lg font-bold text-[#1e3a5f]">Thông tin nhận hàng</h2>
 
-          {/* Left Column */}
-          <div className="lg:col-span-7 space-y-10">
-            {/* Delivery Info */}
-            <div className="space-y-6">
-              <h2 className="text-[20px] font-bold text-[#1e3a5f]">Thông tin giao hàng</h2>
-
-              <div className="space-y-4">
-                {/* Option 1: Giao hàng */}
-                <div className={`border rounded-xl bg-white overflow-hidden transition-all ${deliveryMethod === 'delivery' ? 'border-[#8b1a1a] shadow-sm' : 'border-gray-200'}`}>
-                  <label className="flex items-center gap-3 p-4 cursor-pointer hover:bg-gray-50 border-b border-gray-100">
-                    <input
-                      type="radio"
-                      name="deliveryMethod"
-                      value="delivery"
-                      checked={deliveryMethod === 'delivery'}
-                      onChange={() => setDeliveryMethod('delivery')}
-                      className="text-[#8b1a1a] focus:ring-[#8b1a1a] w-5 h-5 cursor-pointer accent-[#8b1a1a]"
-                    />
-                    <span className="font-bold text-[15px] text-[#1e3a5f]">Đặt hàng vào giao tới tôi</span>
-                  </label>
-
-                  {deliveryMethod === 'delivery' && (
-                    <div className="p-6 space-y-5">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div className="space-y-1">
-                          <label className="text-xs font-bold text-[#2c3e50] ml-1">Họ và tên: <span className="text-[#8b1a1a]">*</span></label>
-                          <input type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)} required placeholder="Họ và tên người nhận..." className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#8b1a1a]/20 focus:border-[#8b1a1a] outline-none transition-all placeholder:text-gray-400" />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-xs font-bold text-[#2c3e50] ml-1">Số điện thoại: <span className="text-[#8b1a1a]">*</span></label>
-                          <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required pattern="^0(3|5|7|8|9)[0-9]{8}$" placeholder="Số điện thoại..." className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#8b1a1a]/20 focus:border-[#8b1a1a] outline-none transition-all placeholder:text-gray-400" />
-                        </div>
-                      </div>
-
-                      {/* Expected Date & Express Shipping Removed */}
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-4">
-                        <div className="space-y-1">
-                          <label className="text-xs font-bold text-[#2c3e50] ml-1">Địa chỉ giao hàng <span className="text-[#8b1a1a]">*</span></label>
-                          <input type="text" value={address} onChange={(e) => setAddress(e.target.value)} required placeholder="Địa chỉ giao hàng..." className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#8b1a1a]/20 focus:border-[#8b1a1a] outline-none transition-all placeholder:text-gray-400" />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-xs font-bold text-[#2c3e50] ml-1">Tỉnh/Thành phố: <span className="text-[#8b1a1a]">*</span></label>
-                          <div className="relative">
-                            <select value={selectedProvince} onChange={handleProvinceChange} required className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#8b1a1a]/20 focus:border-[#8b1a1a] outline-none transition-all text-gray-600 appearance-none bg-white pr-10">
-                              <option value="">Chọn tỉnh/Thành phố</option>
-                              {provinces.map(p => <option key={p.code} value={p.code}>{p.name}</option>)}
-                            </select>
-                            <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-xs font-bold text-[#2c3e50] ml-1">Quận/huyện: <span className="text-[#8b1a1a]">*</span></label>
-                          <div className="relative">
-                            <select value={selectedDistrict} onChange={handleDistrictChange} required disabled={!selectedProvince} className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#8b1a1a]/20 focus:border-[#8b1a1a] outline-none transition-all text-gray-600 appearance-none bg-white pr-10 disabled:bg-gray-50">
-                              <option value="">Chọn quận/huyện</option>
-                              {districts.map(d => <option key={d.code} value={d.code}>{d.name}</option>)}
-                            </select>
-                            <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-                          </div>
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-xs font-bold text-[#2c3e50] ml-1">Xã/phường: <span className="text-[#8b1a1a]">*</span></label>
-                          <div className="relative">
-                            <select value={selectedWard} onChange={(e) => setSelectedWard(e.target.value)} required disabled={!selectedDistrict} className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#8b1a1a]/20 focus:border-[#8b1a1a] outline-none transition-all text-gray-600 appearance-none bg-white pr-10 disabled:bg-gray-50">
-                              <option value="">Chọn xã/phường</option>
-                              {wards.map(w => <option key={w.code} value={w.code}>{w.name}</option>)}
-                            </select>
-                            <ChevronDown size={16} className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" />
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Shipping fee display removed */}
-
-                      <div className="space-y-1 pt-2">
-                        <label className="text-xs font-bold text-[#2c3e50] ml-1">Ghi chú:</label>
-                        <textarea rows="4" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ghi chú cho Tiệm..." className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#8b1a1a]/20 focus:border-[#8b1a1a] outline-none transition-all placeholder:text-gray-400 resize-none"></textarea>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Option 2: Nhận tại cửa hàng */}
-                <div className={`border rounded-xl bg-white overflow-hidden transition-all ${deliveryMethod === 'pickup' ? 'border-[#8b1a1a] shadow-sm' : 'border-gray-200'}`}>
-                  <label className="flex items-center gap-3 p-4 cursor-pointer hover:bg-gray-50">
-                    <input
-                      type="radio"
-                      name="deliveryMethod"
-                      value="pickup"
-                      checked={deliveryMethod === 'pickup'}
-                      onChange={() => setDeliveryMethod('pickup')}
-                      className="text-[#8b1a1a] focus:ring-[#8b1a1a] w-5 h-5 cursor-pointer accent-[#8b1a1a]"
-                    />
-                    <span className="font-bold text-[15px] text-[#1e3a5f]">Nhận tại cửa hàng</span>
-                  </label>
-
-                  {deliveryMethod === 'pickup' && (
-                    <div className="p-6 pt-0 space-y-5 border-t border-gray-100 mt-2">
-                      <div className="bg-gray-50 p-4 rounded-xl mt-4 space-y-3">
-                        <p className="text-[13px] text-[#475569] leading-relaxed">
-                          Đơn hàng của bạn sẽ được chuẩn bị và sẵn sàng nhận tại kho của Tiệm 1998:
-                        </p>
-                        <p className="text-[13px] font-bold text-[#1e3a5f] flex items-center gap-2">📍 Số 16D ngõ 14 Hậu Ái, xã Sơn Đồng, thành phố Hà Nội.</p>
-                        <p className="text-[13px] font-bold text-[#1e3a5f] flex items-center gap-2">📞 0339.267.766</p>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                        <div className="space-y-1">
-                          <label className="text-xs font-bold text-[#2c3e50] ml-1">Họ và tên: <span className="text-[#8b1a1a]">*</span></label>
-                          <input type="text" value={customerName} onChange={(e) => setCustomerName(e.target.value)} required placeholder="Họ và tên người nhận..." className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#8b1a1a]/20 focus:border-[#8b1a1a] outline-none transition-all placeholder:text-gray-400" />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-xs font-bold text-[#2c3e50] ml-1">Số điện thoại: <span className="text-[#8b1a1a]">*</span></label>
-                          <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required pattern="^0(3|5|7|8|9)[0-9]{8}$" placeholder="Số điện thoại..." className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:ring-2 focus:ring-[#8b1a1a]/20 focus:border-[#8b1a1a] outline-none transition-all placeholder:text-gray-400" />
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </div>
+            <div className="grid grid-cols-2 gap-3">
+              {[['delivery', 'Giao tận nơi'], ['pickup', 'Nhận tại tiệm']].map(([value, label]) => (
+                <button
+                  type="button"
+                  key={value}
+                  onClick={() => setDeliveryMethod(value)}
+                  className={`h-12 rounded-xl border text-base font-bold transition-all ${deliveryMethod === value ? 'border-[#8b1a1a] bg-[#8b1a1a] text-white' : 'border-gray-200 bg-white text-[#475569]'}`}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
 
-            {/* Payment Method Section Removed */}
+            <div>
+              <label className={labelClass}>Họ và tên <span className="text-[#8b1a1a]">*</span></label>
+              <input type="text" autoComplete="name" value={customerName} onChange={(e) => setCustomerName(e.target.value)} required placeholder="Họ và tên người nhận" className={inputClass} />
+            </div>
+
+            <div>
+              <label className={labelClass}>Số điện thoại <span className="text-[#8b1a1a]">*</span></label>
+              <input type="tel" inputMode="numeric" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required pattern="^0(3|5|7|8|9)[0-9]{8}$" placeholder="Ví dụ: 0339267766" className={inputClass} />
+            </div>
+
+            {deliveryMethod === 'delivery' ? (
+              <div>
+                <label className={labelClass}>Địa chỉ giao hàng <span className="text-[#8b1a1a]">*</span></label>
+                <textarea rows="3" autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)} required placeholder="Số nhà, đường, xã/phường, quận/huyện, tỉnh/thành phố (địa chỉ trước sáp nhập)" className={`${inputClass} resize-none`}></textarea>
+              </div>
+            ) : (
+              <div className="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
+                <p className="text-sm text-[#475569]">Đơn sẽ được chuẩn bị sẵn tại:</p>
+                <p className="text-base font-bold text-[#1e3a5f]">📍 {STORE_ADDRESS}</p>
+                <p className="text-base font-bold text-[#1e3a5f]">📞 0339 267 766</p>
+              </div>
+            )}
+
+            <div>
+              <label className={labelClass}>Ghi chú</label>
+              <textarea rows="3" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Ghi chú cho Tiệm (lời nhắn, giờ nhận...)" className={`${inputClass} resize-none`}></textarea>
+            </div>
           </div>
 
-          {/* Right Column - Order Summary */}
-          <div className="lg:col-span-5 relative mt-8 lg:mt-0">
-            <div className="bg-white border border-gray-100 rounded-[20px] shadow-sm p-6 sm:p-8 lg:sticky lg:top-32">
-              <h2 className="text-[20px] font-bold text-[#1e3a5f] border-b border-gray-100 pb-5 mb-5">Thông tin đơn hàng</h2>
+          {/* Tóm tắt đơn */}
+          <div className="lg:col-span-5">
+            <div className="bg-white border border-gray-100 rounded-2xl shadow-sm p-4 sm:p-6 lg:sticky lg:top-28">
+              <h2 className="text-lg font-bold text-[#1e3a5f] border-b border-gray-100 pb-4 mb-4">Đơn hàng của bạn</h2>
 
-              <div className="space-y-4 mb-6 pr-2 max-h-[350px] overflow-y-auto">
+              <div className="space-y-4 mb-5 max-h-[360px] overflow-y-auto">
                 {checkoutItems.map(item => {
-                  const itemPrice = typeof item.price === 'string' ? parseInt(item.price.replace(/\D/g, '')) : item.price;
-
+                  const itemPrice = parsePrice(item.price);
+                  const locked = (item.uploadedPhotos && item.uploadedPhotos.length > 0) || item.driveLink;
                   return (
-                    <div key={item.cartId} className="flex gap-4 items-start">
-                      <div className="w-14 h-14 bg-gray-50 rounded-lg overflow-hidden flex-shrink-0 border border-gray-100">
+                    <div key={item.cartId} className="flex gap-3 items-start">
+                      <div className="w-16 h-16 bg-gray-50 rounded-lg overflow-hidden flex-shrink-0 border border-gray-100">
                         <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                       </div>
-                      <div className="flex-1 min-w-0 flex flex-col justify-center">
-                        <h4 className="text-[13px] font-bold text-[#475569] uppercase truncate">{item.name}</h4>
-                        <div className="flex items-center gap-2 mt-1.5">
-                          <span className="text-[11px] font-medium text-gray-400">Số lượng:</span>
-                          <div className="flex items-center border border-gray-200 rounded-md bg-white h-7 overflow-hidden">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (item.quantity > 1) {
-                                  const newQty = item.quantity - 1;
-                                  updateQuantity(item.cartId, newQty);
-                                  setLocalQuantities(prev => ({ ...prev, [item.cartId]: newQty }));
-                                }
-                              }}
-                              className="w-6 flex justify-center items-center text-gray-400 hover:text-dark hover:bg-gray-50 h-full transition-colors border-r border-gray-150"
-                            >
-                              <Minus size={10} />
-                            </button>
-                            <input 
-                              type="text" 
-                              value={localQuantities[item.cartId] !== undefined ? localQuantities[item.cartId] : item.quantity}
-                              onChange={(e) => {
-                                const val = e.target.value.replace(/[^0-9]/g, '');
-                                setLocalQuantities(prev => ({ ...prev, [item.cartId]: val }));
-                                if (val !== '') {
-                                  const num = parseInt(val, 10);
-                                  if (num > 0 && num <= 100) {
-                                    updateQuantity(item.cartId, num);
-                                  }
-                                }
-                              }}
-                              onBlur={() => {
-                                const val = localQuantities[item.cartId];
-                                if (val === '' || parseInt(val, 10) < 1) {
-                                  updateQuantity(item.cartId, 1);
-                                  setLocalQuantities(prev => ({ ...prev, [item.cartId]: 1 }));
-                                }
-                              }}
-                              className="w-8 text-center text-xs font-bold text-[#1e3a5f] focus:outline-none"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (item.quantity < 100) {
-                                  const newQty = item.quantity + 1;
-                                  updateQuantity(item.cartId, newQty);
-                                  setLocalQuantities(prev => ({ ...prev, [item.cartId]: newQty }));
-                                }
-                              }}
-                              className="w-6 flex justify-center items-center text-gray-400 hover:text-dark hover:bg-gray-50 h-full transition-colors border-l border-gray-150"
-                            >
-                              <Plus size={10} />
-                            </button>
-                          </div>
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-sm font-bold text-[#334155] line-clamp-2">{item.name}</h4>
+                        <p className="text-sm font-bold text-[#8b1a1a] mt-0.5">{formatPrice(itemPrice * item.quantity)}</p>
+                        <div className="flex items-center gap-1 mt-1.5">
+                          <button type="button" disabled={locked || item.quantity <= 1} onClick={() => updateQuantity(item.cartId, item.quantity - 1)} aria-label="Giảm" className="w-10 h-10 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 disabled:opacity-40">
+                            <Minus size={16} />
+                          </button>
+                          <span className="w-9 text-center text-base font-bold text-[#1e3a5f]">{item.quantity}</span>
+                          <button type="button" disabled={locked || item.quantity >= 100} onClick={() => updateQuantity(item.cartId, item.quantity + 1)} aria-label="Tăng" className="w-10 h-10 rounded-lg border border-gray-200 flex items-center justify-center text-gray-600 disabled:opacity-40">
+                            <Plus size={16} />
+                          </button>
                         </div>
 
                         {item.isCustomBox && (
-                          <div className="mt-3 border-l-[1.5px] border-gray-100 ml-1 pl-3 space-y-2.5">
-                            <p className="text-[10px] font-bold text-[#1e3a5f] flex items-center gap-1 uppercase tracking-wider">
-                              <Sparkles size={10} className="text-[#8b1a1a]" />
-                              Hộp quà gồm:
-                            </p>
-                            {item.card && (
-                              <div className="flex items-center gap-2">
-                                <div className="w-5 h-5 rounded bg-[#fff5f1] flex items-center justify-center shrink-0 border border-[#ee4d2d]/5">
-                                  <Heart size={10} className="text-[#ee4d2d]" />
-                                </div>
-                                <p className="text-[10px] font-semibold text-[#475569] truncate">Thiệp: {item.card.name}</p>
-                              </div>
-                            )}
+                          <div className="mt-2 border-l-2 border-gray-100 pl-3 space-y-1">
+                            <p className="text-xs font-bold text-[#1e3a5f] flex items-center gap-1 uppercase"><Sparkles size={12} className="text-[#8b1a1a]" />Hộp quà gồm:</p>
+                            {item.card && <p className="text-sm text-gray-600 flex items-center gap-1"><Heart size={12} className="text-[#ee4d2d]" />Thiệp: {item.card.name}</p>}
                             {item.items && item.items.map((sub, idx) => (
-                              <div key={idx} className="flex items-center gap-2">
-                                <div className="w-6 h-6 rounded bg-gray-50 overflow-hidden shrink-0 border border-gray-100">
-                                  <img src={sub.image} alt={sub.name} className="w-full h-full object-cover" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-[10px] font-medium text-gray-500 leading-none truncate">{sub.name}</p>
-                                  <p className="text-[9px] font-bold text-[#8b1a1a] mt-0.5">SL: x{sub.quantity || 1}</p>
-                                </div>
-                              </div>
+                              <p key={idx} className="text-sm text-gray-600">• {sub.name} x{sub.quantity || 1}</p>
                             ))}
                           </div>
                         )}
 
                         {!item.isCustomBox && item.category === 'Set quà' && item.tabs?.includes && (
-                          <div className="mt-3 border-l-[1.5px] border-gray-100 ml-1 pl-3 space-y-2.5">
-                            <p className="text-[10px] font-bold text-[#1e3a5f] flex items-center gap-1 uppercase tracking-wider">
-                              <Sparkles size={10} className="text-[#8b1a1a]" />
-                              Set quà gồm:
-                            </p>
+                          <div className="mt-2 border-l-2 border-gray-100 pl-3 space-y-1">
+                            <p className="text-xs font-bold text-[#1e3a5f] flex items-center gap-1 uppercase"><Sparkles size={12} className="text-[#8b1a1a]" />Set quà gồm:</p>
                             {item.tabs.includes.map((sub, idx) => (
-                              <div key={idx} className="flex items-center gap-2">
-                                <div className="w-6 h-6 rounded bg-gray-50 overflow-hidden shrink-0 border border-gray-100">
-                                  <img src={sub.image} alt={sub.name} className="w-full h-full object-cover" />
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                  <p className="text-[10px] font-medium text-gray-500 leading-none truncate">{sub.name}</p>
-                                  <p className="text-[9px] font-bold text-[#8b1a1a] mt-0.5">SL: x{sub.quantity || 1}</p>
-                                </div>
-                              </div>
+                              <p key={idx} className="text-sm text-gray-600">• {sub.name} x{sub.quantity || 1}</p>
                             ))}
                           </div>
                         )}
                       </div>
-                      <div className="flex-shrink-0 text-right">
-                        <span className="font-bold text-[#1e3a5f] text-sm">{formatPrice(itemPrice * item.quantity)}</span>
-                      </div>
                     </div>
-                  )
+                  );
                 })}
               </div>
 
-              {/* Buy 10 Get 1 Free Promo Notices */}
               {(rewardNotes.length > 0 || upsellNotes.length > 0) && (
-                <div className="py-4 border-t border-gray-100 space-y-2">
-                  {rewardNotes.map((note, idx) => (
-                    <div key={idx} className="bg-green-50 border border-green-200 text-green-700 text-xs rounded-xl p-3 flex items-start gap-2 font-semibold">
-                      <span className="text-sm shrink-0">🎉</span>
-                      <p className="leading-snug">{note}</p>
-                    </div>
+                <div className="py-3 border-t border-gray-100 space-y-2">
+                  {rewardNotes.map((n, idx) => (
+                    <div key={idx} className="bg-green-50 border border-green-200 text-green-700 text-sm rounded-xl p-3 font-semibold">🎉 {n}</div>
                   ))}
-                  {upsellNotes.map((note, idx) => (
-                    <div key={idx} className="bg-amber-50 border border-amber-200 text-amber-700 text-xs rounded-xl p-3 flex items-start gap-2 font-semibold">
-                      <span className="text-sm shrink-0">💡</span>
-                      <p className="leading-snug">{note}</p>
-                    </div>
+                  {upsellNotes.map((n, idx) => (
+                    <div key={idx} className="bg-amber-50 border border-amber-200 text-amber-700 text-sm rounded-xl p-3 font-semibold">💡 {n}</div>
                   ))}
                 </div>
               )}
 
-              {/* Discount Input */}
-              <div className="flex items-center gap-3 py-6 border-t border-gray-100">
-                <input
-                  type="text"
-                  value={discountCode}
-                  onChange={(e) => setDiscountCode(e.target.value)}
-                  placeholder="Nhập mã giảm giá"
-                  className="flex-1 border border-gray-200 rounded-full px-5 py-3 text-sm focus:outline-none focus:border-[#2c3e50] focus:ring-1 focus:ring-[#2c3e50] text-gray-700 placeholder:text-gray-400"
-                />
-                <button type="button" className="bg-[#2c3e50] text-white px-6 py-3 rounded-full text-[13px] font-bold hover:bg-[#1e293b] transition-colors whitespace-nowrap shadow-md shadow-[#2c3e50]/20">Áp dụng</button>
+              <div className="space-y-2 py-4 border-t border-gray-100 text-base">
+                <div className="flex justify-between"><span className="text-[#475569]">Tạm tính</span><span className="font-medium text-[#1e3a5f]">{formatPrice(subtotal)}</span></div>
+                <div className="flex justify-between">
+                  <span className="text-[#475569]">Phí giao hàng</span>
+                  <span className={`font-semibold ${shippingFee === 0 ? 'text-green-600' : 'text-[#1e3a5f]'}`}>{shippingFee === 0 ? 'Miễn phí' : formatPrice(shippingFee)}</span>
+                </div>
+                {deliveryMethod === 'delivery' && <p className="text-sm text-gray-500 italic">* Tiệm sẽ báo phí ship chính xác khi xác nhận đơn (đơn hỏa tốc tính riêng)</p>}
+                <div className="flex justify-between"><span className="text-[#475569]">Giảm giá</span><span className={`font-semibold ${discountAmount > 0 ? 'text-green-600' : 'text-[#1e3a5f]'}`}>{discountAmount > 0 ? `-${formatPrice(discountAmount)}` : '0đ'}</span></div>
               </div>
 
-              {/* Summary Lines */}
-              <div className="space-y-3 py-6 border-t border-gray-100">
-                <div className="flex justify-between items-center text-[13px]">
-                  <span className="text-[#475569]">Tổng tiền sản phẩm:</span>
-                  <span className="font-medium text-[#1e3a5f]">{formatPrice(subtotal)}</span>
-                </div>
-                <div className="flex justify-between items-center text-[13px]">
-                  <span className="text-[#475569]">Phí giao hàng:</span>
-                  {shippingFee === 0 ? (
-                    <span className="font-semibold text-green-600">Miễn phí</span>
-                  ) : (
-                    <span className="font-semibold text-[#1e3a5f]">{formatPrice(shippingFee)}</span>
-                  )}
-                </div>
-                {deliveryMethod === 'delivery' && (
-                  <div className="space-y-1 pl-1 text-[11px] text-gray-400 italic leading-normal pb-1">
-                    <p>* Đơn hàng hỏa tốc Tiệm sẽ báo lại phí vận chuyển sau</p>
-                  </div>
-                )}
-                <div className="flex justify-between items-center text-[13px]">
-                  <span className="text-[#475569]">Giảm giá:</span>
-                  <span className={`font-semibold ${discountAmount > 0 ? 'text-green-600' : 'text-[#1e3a5f]'}`}>
-                    {discountAmount > 0 ? `-${formatPrice(discountAmount)}` : '0 đ'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="py-6 border-t border-gray-100 flex items-center justify-between">
-                <span className="text-[16px] text-[#475569]">Tổng tiền:</span>
-                <span className="text-[22px] font-black text-[#8b1a1a] tabular-nums">{formatPrice(finalTotal)}</span>
+              <div className="py-4 border-t border-gray-100 flex items-center justify-between">
+                <span className="text-lg text-[#475569]">Tổng</span>
+                <span className="text-2xl font-black text-[#8b1a1a] tabular-nums">{formatPrice(finalTotal)}</span>
               </div>
 
               <button
                 type="submit"
-                disabled={isSending || !isDeliveryInfoValid}
-                className={`w-full bg-[#8b1a1a] text-white font-bold text-[15px] py-4 rounded-[14px] shadow-lg shadow-[#8b1a1a]/25 transition-all outline-none ${(isSending || !isDeliveryInfoValid) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#701414] hover:-translate-y-0.5'}`}
+                disabled={isSending || !isFormValid}
+                className={`w-full bg-[#8b1a1a] text-white font-bold text-lg h-14 rounded-2xl shadow-lg shadow-[#8b1a1a]/25 transition-all ${(isSending || !isFormValid) ? 'opacity-50 cursor-not-allowed' : 'hover:bg-[#701414]'}`}
               >
-                {isSending ? 'Đang xử lý...' : 'Hoàn thành đơn hàng'}
+                {isSending ? 'Đang gửi đơn...' : 'Gửi đơn'}
               </button>
+              <p className="text-sm text-gray-500 text-center mt-3">Sau khi gửi, bạn sẽ chuyển sang Zalo hoặc Instagram để Tiệm xác nhận đơn.</p>
             </div>
           </div>
         </form>

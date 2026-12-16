@@ -48,6 +48,10 @@ export const CartProvider = ({ children }) => {
     setCartItems(prev => prev.filter(item => item.cartId !== cartId));
   };
 
+  const removeItems = (cartIds) => {
+    setCartItems(prev => prev.filter(item => !cartIds.includes(item.cartId)));
+  };
+
   const updateQuantity = (cartId, newQuantity) => {
     if (newQuantity < 1) return;
     setCartItems(prev => prev.map(item =>
@@ -79,6 +83,7 @@ export const CartProvider = ({ children }) => {
       isCartOpen,
       addToCart,
       removeFromCart,
+      removeItems,
       updateQuantity,
       toggleCart,
       cartTotal,

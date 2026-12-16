@@ -37,7 +37,7 @@ const CartDrawer = ({ onCheckout, onNavigate }) => {
               </h2>
               <button 
                 onClick={toggleCart}
-                className="text-gray-400 hover:text-dark transition-colors p-2 hover:bg-gray-50 rounded-full"
+                className="text-gray-400 hover:text-dark transition-colors p-3 hover:bg-gray-50 rounded-full"
               >
                 <X size={24} />
               </button>
@@ -68,30 +68,30 @@ const CartDrawer = ({ onCheckout, onNavigate }) => {
                     return (
                       <div key={item.cartId} className="flex gap-4 group">
                         <div className="w-24 h-24 rounded-xl overflow-hidden bg-gray-50 border border-gray-100 flex-shrink-0">
-                          <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
+                          <img loading="lazy" decoding="async" src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
                         </div>
                         
                         <div className="flex-1 flex flex-col justify-between">
                           <div>
                             <div className="flex justify-between items-start gap-2">
-                              <h3 className="font-semibold text-dark text-sm line-clamp-2 pr-4">{item.name}</h3>
+                              <h3 className="font-semibold text-dark text-base line-clamp-2 pr-4">{item.name}</h3>
                               <button 
                                 onClick={() => removeFromCart(item.cartId)}
-                                className="text-gray-400 hover:text-red-500 transition-colors bg-gray-50 hover:bg-red-50 p-1 rounded-full shrink-0"
+                                className="text-gray-400 hover:text-red-500 transition-colors bg-gray-50 hover:bg-red-50 p-2.5 -m-2 rounded-full shrink-0"
                               >
                                 <X size={14} />
                               </button>
                             </div>
                             
                             {/* Formatting Price */}
-                            <p className="text-primary font-bold mt-1 text-sm">{typeof item.price === 'number' ? formatPrice(item.price) : item.price}</p>
+                            <p className="text-primary font-bold mt-1 text-base">{typeof item.price === 'number' ? formatPrice(item.price) : item.price}</p>
                             
                             {/* Sub-items for Custom Box */}
                             {item.isCustomBox && (
                               <div className="mt-2 space-y-1">
-                                {item.box && <p className="text-xs text-gray-500">• {item.box.name}</p>}
-                                {item.items && item.items.length > 0 && <p className="text-xs text-gray-500">• {item.items.length} phần quà con</p>}
-                                {item.card && <p className="text-xs text-gray-500">• Thiệp: {item.card.name}</p>}
+                                {item.box && <p className="text-sm text-gray-500">• {item.box.name}</p>}
+                                {item.items && item.items.length > 0 && <p className="text-sm text-gray-500">• {item.items.length} phần quà con</p>}
+                                {item.card && <p className="text-sm text-gray-500">• Thiệp: {item.card.name}</p>}
                               </div>
                             )}
                           </div>
@@ -101,16 +101,16 @@ const CartDrawer = ({ onCheckout, onNavigate }) => {
                               <button 
                                 onClick={() => !isPersonalized && updateQuantity(item.cartId, item.quantity - 1)}
                                 disabled={isPersonalized}
-                                className={`w-7 h-7 flex items-center justify-center transition-colors rounded ${isPersonalized ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-white'}`}
+                                className={`w-10 h-10 flex items-center justify-center transition-colors rounded ${isPersonalized ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-white'}`}
                                 title={isPersonalized ? "Số lượng cố định cho sản phẩm in ảnh" : "Giảm số lượng"}
                               >
                                 <Minus size={14} />
                               </button>
-                              <span className={`w-8 text-center text-sm font-medium ${isPersonalized ? 'text-gray-400' : ''}`}>{item.quantity}</span>
+                              <span className={`w-8 text-center text-base font-medium ${isPersonalized ? 'text-gray-400' : ''}`}>{item.quantity}</span>
                               <button 
                                 onClick={() => !isPersonalized && updateQuantity(item.cartId, item.quantity + 1)}
                                 disabled={isPersonalized}
-                                className={`w-7 h-7 flex items-center justify-center transition-colors rounded ${isPersonalized ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-white'}`}
+                                className={`w-10 h-10 flex items-center justify-center transition-colors rounded ${isPersonalized ? 'text-gray-300 cursor-not-allowed' : 'text-gray-500 hover:text-primary hover:bg-white'}`}
                                 title={isPersonalized ? "Số lượng cố định cho sản phẩm in ảnh" : "Thêm số lượng"}
                               >
                                 <Plus size={14} />
@@ -139,7 +139,7 @@ const CartDrawer = ({ onCheckout, onNavigate }) => {
                   }}
                   className="w-full btn-primary text-lg h-14 flex items-center justify-center shadow-lg shadow-primary/20 hover:shadow-primary/40"
                 >
-                  Tiến hành thanh toán
+                  Đặt hàng
                 </button>
               </div>
             )}

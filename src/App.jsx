@@ -31,7 +31,7 @@ function App() {
         <div className="flex flex-col min-h-screen font-sans">
           <Header />
 
-          <main className="flex-grow pt-[88px] pb-16 md:pb-0">
+          <main className="flex-grow pt-[68px] md:pt-[88px] pb-20 md:pb-0">
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/bo-suu-tap" element={<ProductListPage />} />

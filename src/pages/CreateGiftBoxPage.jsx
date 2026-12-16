@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import Seo from '../components/Seo';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { 
@@ -230,7 +231,7 @@ const CreateGiftBoxPage = () => {
     return (
       <div className="space-y-3">
         <div className="flex justify-between items-end">
-          <span className="text-[10px] text-gray-400">Dung lượng hộp</span>
+          <span className="text-xs text-gray-400">Dung lượng hộp</span>
           <span className="text-sm text-[#2c3e50]">{used}/{total}</span>
         </div>
         <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
@@ -240,13 +241,14 @@ const CreateGiftBoxPage = () => {
             className={`h-full ${color} transition-colors duration-500`}
           />
         </div>
-        <p className="text-[10px] text-gray-400 italic">Mỗi sản phẩm có kích thước khác nhau (trung bình 2 đơn vị/món)</p>
+        <p className="text-xs text-gray-400 italic">Mỗi sản phẩm có kích thước khác nhau (trung bình 2 đơn vị/món)</p>
       </div>
     );
   };
 
   return (
     <div className="min-h-screen bg-[#fafafa] pt-24 pb-20 font-nunito">
+      <Seo title="Tự làm hộp quà" description="Tự chọn hộp, quà tặng, thiệp và lời nhắn để tạo hộp quà mang dấu ấn riêng tại Tiệm 1998." path="/tu-lam-hop-qua" />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Header Steps */}
@@ -270,7 +272,7 @@ const CreateGiftBoxPage = () => {
                 >
                   {currentStep > step ? <Check size={18} strokeWidth={4} /> : step}
                 </div>
-                <span className={`text-[9px] sm:text-[10px] ${currentStep >= step ? 'text-[#8b1a1a]' : 'text-gray-300'} hidden xs:block`}>
+                <span className={`text-xs sm:text-xs ${currentStep >= step ? 'text-[#8b1a1a]' : 'text-gray-300'} hidden xs:block`}>
                   {step === 1 ? 'Chọn Hộp' : step === 2 ? 'Chọn Quà' : step === 3 ? 'Lời Nhắn' : 'Hoàn Tất'}
                 </span>
               </div>
@@ -308,7 +310,7 @@ const CreateGiftBoxPage = () => {
                         </div>
                       </div>
                       <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end justify-center p-10">
-                        <span className="bg-white text-[#2c3e50] px-8 py-3 rounded-full text-[10px] shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">Chọn chiếc hộp này</span>
+                        <span className="bg-white text-[#2c3e50] px-8 py-3 rounded-full text-xs shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">Chọn chiếc hộp này</span>
                       </div>
                     </div>
                     <div className="p-8 text-center flex-1 flex flex-col justify-between space-y-4">
@@ -318,12 +320,12 @@ const CreateGiftBoxPage = () => {
                       </div>
                       <div className="pt-4 flex items-center justify-center gap-6">
                         <div className="flex flex-col items-center">
-                          <span className="text-[10px] text-gray-300">Sức chứa</span>
+                          <span className="text-xs text-gray-300">Sức chứa</span>
                           <span className="text-lg text-[#8b1a1a]">{box.capacity} món</span>
                         </div>
                         <div className="w-[1px] h-8 bg-gray-100" />
                         <div className="flex flex-col items-center">
-                          <span className="text-[10px] text-gray-300">Kích thước</span>
+                          <span className="text-xs text-gray-300">Kích thước</span>
                           <span className="text-lg text-[#2c3e50]">{box.size_label || 'Vừa'}</span>
                         </div>
                       </div>
@@ -355,7 +357,7 @@ const CreateGiftBoxPage = () => {
                         placeholder="Tìm kiếm theo tên sản phẩm..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full bg-white border border-gray-200 text-[#1e3a5f] rounded-xl py-3 px-4 text-[13px] focus:outline-none focus:border-[#1e3a5f] transition-all"
+                        className="w-full bg-white border border-gray-200 text-[#1e3a5f] rounded-xl py-3 px-4 text-sm focus:outline-none focus:border-[#1e3a5f] transition-all"
                       />
                     </div>
                     
@@ -454,12 +456,12 @@ const CreateGiftBoxPage = () => {
                          </div>
                          <div>
                             <h3 className="font-black text-sm text-[#2c3e50]">Lựa chọn quà tặng</h3>
-                            <p className="text-[10px] font-medium text-gray-400 italic">Dung lượng: {calculateUsedCapacity()}/{selectedBox?.capacity || 10}</p>
+                            <p className="text-xs font-medium text-gray-400 italic">Dung lượng: {calculateUsedCapacity()}/{selectedBox?.capacity || 10}</p>
                          </div>
                       </div>
                       <button 
                         onClick={() => setSelectedBox(null) || setCurrentStep(1)}
-                        className="text-[10px] text-[#8b1a1a] underline underline-offset-4"
+                        className="text-xs text-[#8b1a1a] underline underline-offset-4"
                       >
                         Đổi hộp
                       </button>
@@ -478,13 +480,13 @@ const CreateGiftBoxPage = () => {
                       <select 
                         value={sortBy}
                         onChange={(e) => setSortBy(e.target.value)}
-                        className="bg-gray-50 border-0 rounded-xl py-3 px-4 text-[11px] text-[#2c3e50] outline-none"
+                        className="bg-gray-50 border-0 rounded-xl py-3 px-4 text-xs text-[#2c3e50] outline-none"
                       >
                         <option value="default">Sắp xếp</option>
                         <option value="price-asc">Giá: Thấp - Cao</option>
                         <option value="price-desc">Giá: Cao - Thấp</option>
                       </select>
-                      <button onClick={() => setIsFilterOpen(true)} className="bg-gray-50 rounded-xl py-3 px-4 text-[11px] text-[#2c3e50] flex items-center justify-center gap-2">
+                      <button onClick={() => setIsFilterOpen(true)} className="bg-gray-50 rounded-xl py-3 px-4 text-xs text-[#2c3e50] flex items-center justify-center gap-2">
                         <Filter size={14} /> Lọc thêm
                       </button>
                     </div>
@@ -519,7 +521,7 @@ const CreateGiftBoxPage = () => {
                             {(product.freePhoto || (product.features && product.features.includes('In ảnh miễn phí'))) && (
                               <div className="absolute top-4 right-4 z-10">
                                 <div className="bg-white px-3 py-1.5 rounded-[10px] shadow-sm">
-                                  <span className="text-[10px] text-[#1e3a5f] font-black uppercase tracking-widest">Free Photo</span>
+                                  <span className="text-xs text-[#1e3a5f] font-black uppercase tracking-widest">Free Photo</span>
                                 </div>
                               </div>
                             )}
@@ -528,7 +530,7 @@ const CreateGiftBoxPage = () => {
                                {isSelected ? (
                                  <div className="bg-white rounded-full px-1 sm:px-2 py-1.5 sm:py-2 flex items-center justify-between w-[90%] sm:w-[85%] max-w-[180px] shadow-xl border border-gray-100 flex-nowrap whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                                    <button onClick={() => handleRemoveProduct(product.id)} className="text-[#1e3a5f] p-1 sm:p-1.5"><Minus size={12} className="sm:w-[14px] sm:h-[14px]" strokeWidth={4} /></button>
-                                   <span className="text-[#1e3a5f] text-[10px] sm:text-[13px] font-bold w-full text-center truncate">{(selectedProducts.find(p => p.id === product.id)?.quantity || 1) < 10 ? `0${selectedProducts.find(p => p.id === product.id)?.quantity || 1}` : selectedProducts.find(p => p.id === product.id)?.quantity || 1} sản phẩm</span>
+                                   <span className="text-[#1e3a5f] text-xs sm:text-sm font-bold w-full text-center truncate">{(selectedProducts.find(p => p.id === product.id)?.quantity || 1) < 10 ? `0${selectedProducts.find(p => p.id === product.id)?.quantity || 1}` : selectedProducts.find(p => p.id === product.id)?.quantity || 1} sản phẩm</span>
                                    <button onClick={() => handleAddProduct(product)} className={`text-[#1e3a5f] p-1 sm:p-1.5 ${(used + (product.size || 2)) > (selectedBox?.capacity || 10) ? 'opacity-50 cursor-not-allowed' : ''}`} disabled={(used + (product.size || 2)) > (selectedBox?.capacity || 10)}><Plus size={12} className="sm:w-[14px] sm:h-[14px]" strokeWidth={4} /></button>
                                  </div>
                                ) : (
@@ -553,7 +555,7 @@ const CreateGiftBoxPage = () => {
                             <h4 className="text-[15px] font-bold text-[#8b1a1a] line-clamp-1">{product.name}</h4>
                             <div className="flex items-center justify-between">
                               <span className="text-base font-black text-[#8b1a1a]">{formatPrice(product.price)}</span>
-                              <span className="text-[10px] text-gray-300 font-medium italic hidden">Size: {product.size || 2}</span>
+                              <span className="text-xs text-gray-300 font-medium italic hidden">Size: {product.size || 2}</span>
                             </div>
                           </div>
                         </motion.div>
@@ -577,7 +579,7 @@ const CreateGiftBoxPage = () => {
                           setSelectedOccasions([]);
                           setSelectedPriceRanges([]);
                         }}
-                        className="px-8 py-3 bg-[#8b1a1a] text-white rounded-full text-[10px] shadow-xl shadow-[#8b1a1a]/20"
+                        className="px-8 py-3 bg-[#8b1a1a] text-white rounded-full text-xs shadow-xl shadow-[#8b1a1a]/20"
                       >
                         Tất cả sản phẩm
                       </button>
@@ -586,8 +588,8 @@ const CreateGiftBoxPage = () => {
 
                   {/* Tip Message */}
                   <div className="mt-20 flex justify-center mb-10">
-                     <div className="bg-white border border-gray-100 text-gray-400 px-8 py-4 rounded-full flex items-center gap-4 text-[10px] shadow-sm">
-                        <span className="w-5 h-5 rounded-full bg-[#8b1a1a] text-white flex items-center justify-center text-[10px] shadow-lg">!</span>
+                     <div className="bg-white border border-gray-100 text-gray-400 px-8 py-4 rounded-full flex items-center gap-4 text-xs shadow-sm">
+                        <span className="w-5 h-5 rounded-full bg-[#8b1a1a] text-white flex items-center justify-center text-xs shadow-lg">!</span>
                         Gợi ý: Thêm 3-5 món quà để hộp quà trông đẹp nhất
                      </div>
                   </div>
@@ -619,7 +621,7 @@ const CreateGiftBoxPage = () => {
                            </div>
                          </div>
                          {(p.quantity || 1) > 1 && (
-                           <div className="absolute top-0 right-0 bg-[#8b1a1a] text-white text-[9px] font-bold px-1.5 py-0.5 rounded-bl-lg">
+                           <div className="absolute top-0 right-0 bg-[#8b1a1a] text-white text-xs font-bold px-1.5 py-0.5 rounded-bl-lg">
                              x{p.quantity}
                            </div>
                          )}
@@ -634,13 +636,13 @@ const CreateGiftBoxPage = () => {
                    {/* Right: Price & Button */}
                    <div className="flex flex-row items-center justify-between sm:justify-end gap-5 sm:gap-8 w-full sm:w-auto px-6 sm:px-2">
                      <div className="flex flex-col items-start sm:items-end">
-                       <span className="text-[9px] text-gray-400 leading-none mb-1">Tổng tiền:</span>
+                       <span className="text-xs text-gray-400 leading-none mb-1">Tổng tiền:</span>
                        <span className="text-base sm:text-lg text-[#8b1a1a] tabular-nums leading-none">{formatPrice(calculateTotal())}</span>
                      </div>
                      <button 
                        onClick={() => setCurrentStep(3)}
                        disabled={selectedProducts.length === 0}
-                       className={`h-11 sm:h-13 px-6 sm:px-10 rounded-xl sm:rounded-full text-[10px] sm:text-[11px] shadow-xl transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center whitespace-nowrap ${
+                       className={`h-11 sm:h-13 px-6 sm:px-10 rounded-xl sm:rounded-full text-xs sm:text-xs shadow-xl transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center whitespace-nowrap ${
                          selectedProducts.length > 0
                          ? 'bg-[#8b1a1a] text-white hover:bg-[#701414] shadow-[#8b1a1a]/20'
                          : 'bg-gray-100 text-gray-300 cursor-not-allowed'
@@ -683,7 +685,7 @@ const CreateGiftBoxPage = () => {
                           <img src={selectedBox.image} alt={selectedBox.name} className="w-full h-full object-cover" />
                        </div>
                        <div>
-                          <span className="text-[10px] text-[#8b1a1a]">Hộp đựng</span>
+                          <span className="text-xs text-[#8b1a1a]">Hộp đựng</span>
                           <h4 className="text-lg text-[#2c3e50]">{selectedBox.name}</h4>
                           <span className="text-sm text-gray-300">{formatPrice(selectedBox.price)}</span>
                        </div>
@@ -697,10 +699,10 @@ const CreateGiftBoxPage = () => {
                            <img src={p.image} alt={p.name} className="w-full h-full object-cover" />
                         </div>
                          <div className="flex-1 min-w-0">
-                            <h5 className="text-[11px] text-[#2c3e50] truncate">{p.name}</h5>
+                            <h5 className="text-xs text-[#2c3e50] truncate">{p.name}</h5>
                             <div className="flex items-center justify-between">
-                               <span className="text-[11px] text-[#8b1a1a]">{formatPrice(p.price)}</span>
-                               <span className="text-[11px] font-bold text-[#1e3a5f]">x{p.quantity || 1}</span>
+                               <span className="text-xs text-[#8b1a1a]">{formatPrice(p.price)}</span>
+                               <span className="text-xs font-bold text-[#1e3a5f]">x{p.quantity || 1}</span>
                             </div>
                          </div>
                       </div>
@@ -709,12 +711,12 @@ const CreateGiftBoxPage = () => {
 
                   <div className="pt-8 border-t-4 border-double border-gray-50">
                     <div className="flex justify-between items-center mb-6">
-                      <span className="text-[10px] text-gray-300">Toàn bộ hộp quà:</span>
+                      <span className="text-xs text-gray-300">Toàn bộ hộp quà:</span>
                       <span className="text-2xl text-[#8b1a1a] tabular-nums">{formatPrice(calculateTotal())}</span>
                     </div>
                     <button 
                       onClick={handleFinish}
-                      className="w-full bg-[#8b1a1a] text-white py-5 rounded-2xl text-[11px] shadow-2xl shadow-[#8b1a1a]/30 transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-3 animate-pulse"
+                      className="w-full bg-[#8b1a1a] text-white py-5 rounded-2xl text-xs shadow-2xl shadow-[#8b1a1a]/30 transition-all transform hover:-translate-y-1 active:scale-95 flex items-center justify-center gap-3 animate-pulse"
                     >
                       Xác nhận thông tin <ChevronRight size={18} strokeWidth={3} />
                     </button>
@@ -727,7 +729,7 @@ const CreateGiftBoxPage = () => {
                       <div className="flex items-center justify-between mb-8">
                          <h3 className="text-xl text-[#2c3e50]">Chọn thiệp đính kèm</h3>
                          <div className="px-5 py-2 bg-gray-50 rounded-full">
-                            <span className="text-[10px] text-[#8b1a1a]">Miễn phí</span>
+                            <span className="text-xs text-[#8b1a1a]">Miễn phí</span>
                          </div>
                       </div>
                       <div className="grid grid-cols-2 sm:grid-cols-4 gap-6">
@@ -918,8 +920,8 @@ const CreateGiftBoxPage = () => {
                             <div className="aspect-square rounded-xl overflow-hidden mb-2 bg-gray-50 border border-gray-100 group-hover:border-[#8b1a1a]/30 transition-colors relative">
                               <img src={suggested.image} alt={suggested.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                             </div>
-                            <h5 className="text-[10px] sm:text-xs font-bold text-[#1e3a5f] line-clamp-1 group-hover:text-[#8b1a1a] transition-colors">{suggested.name}</h5>
-                            <span className="text-[10px] sm:text-xs text-[#8b1a1a] font-black">{formatPrice(suggested.price)}</span>
+                            <h5 className="text-xs sm:text-xs font-bold text-[#1e3a5f] line-clamp-1 group-hover:text-[#8b1a1a] transition-colors">{suggested.name}</h5>
+                            <span className="text-xs sm:text-xs text-[#8b1a1a] font-black">{formatPrice(suggested.price)}</span>
                           </div>
                         ))}
                       </div>

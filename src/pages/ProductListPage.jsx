@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Seo from '../components/Seo';
 import { Filter, ChevronDown, ShoppingCart, Heart, X, Check, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useLocation } from 'react-router-dom';
@@ -131,7 +132,7 @@ const ProductListPage = () => {
           placeholder="Tìm kiếm theo tên sản phẩm..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-white border border-gray-200 text-[#1e3a5f] rounded-xl py-2.5 px-4 text-[13px] focus:outline-none focus:border-[#1e3a5f] transition-all"
+          className="w-full bg-white border border-gray-200 text-[#1e3a5f] rounded-xl py-2.5 px-4 text-sm focus:outline-none focus:border-[#1e3a5f] transition-all"
         />
       </div>
       
@@ -213,6 +214,7 @@ const ProductListPage = () => {
 
   return (
     <div className="bg-gray-50 min-h-screen py-12">
+      <Seo title="Bộ sưu tập quà tặng" description="Bộ sưu tập set quà, hộp quà, móc khóa và ảnh in theo yêu cầu của Tiệm 1998. Lọc theo dịp, mức giá và đặt nhanh qua Zalo hoặc Instagram." path="/bo-suu-tap" />
       <div className="container-custom">
         <div className="mb-12 text-center">
           <h1 className="text-4xl md:text-5xl font-black text-dark mb-4">Bộ Sưu Tập</h1>
@@ -243,7 +245,7 @@ const ProductListPage = () => {
                     placeholder="Tìm kiếm SP..."
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="w-full bg-white border border-gray-200 text-gray-700 rounded-xl py-3 px-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#800000]/10 focus:border-[#800000]/30 transition-all placeholder:text-gray-400 shadow-sm"
+                    className="w-full bg-white border border-gray-200 text-gray-700 rounded-xl py-3 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#800000]/10 focus:border-[#800000]/30 transition-all placeholder:text-gray-400 shadow-sm"
                   />
                 </div>
                 
@@ -252,9 +254,9 @@ const ProductListPage = () => {
                   <select 
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className="w-full bg-white border border-gray-200 text-gray-500 rounded-xl py-3 px-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#800000]/10 focus:border-[#800000]/30 transition-all appearance-none pr-8 shadow-sm cursor-pointer"
+                    className="w-full bg-white border border-gray-200 text-gray-500 rounded-xl py-3 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#800000]/10 focus:border-[#800000]/30 transition-all appearance-none pr-8 shadow-sm cursor-pointer"
                   >
-                    <option value="default">Mức giá</option>
+                    <option value="default">Sắp xếp giá</option>
                     <option value="price-asc">Thấp - Cao</option>
                     <option value="price-desc">Cao - Thấp</option>
                   </select>
@@ -272,9 +274,9 @@ const ProductListPage = () => {
                          setSelectedOccasions([]);
                        }
                     }}
-                     className="w-full bg-white border border-[#d9afaf] text-[#6b7280] rounded-xl py-3 px-3 text-[13px] focus:outline-none focus:ring-2 focus:ring-[#800000]/10 focus:border-[#800000]/30 transition-all appearance-none pr-8 shadow-sm cursor-pointer"
+                     className="w-full bg-white border border-[#d9afaf] text-[#6b7280] rounded-xl py-3 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#800000]/10 focus:border-[#800000]/30 transition-all appearance-none pr-8 shadow-sm cursor-pointer"
                   >
-                    <option value="">Tất cả (mặc định)</option>
+                    <option value="">Tất cả dịp</option>
                     {['Dành cho nam', 'Dành cho nữ', 'Dành cho cặp đôi', 'Dịp sinh nhật', 'Dịp tốt nghiệp'].map(occ => (
                       <option key={occ} value={occ}>{occ}</option>
                     ))}
@@ -310,7 +312,7 @@ const ProductListPage = () => {
                  <select 
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-[#203241] text-white text-[10px] sm:text-xs font-bold border-0 rounded-full px-5 py-3 outline-none cursor-pointer shadow-lg uppercase tracking-widest hover:bg-[#2c3e50] transition-all appearance-none pr-10 relative"
+                  className="bg-[#203241] text-white text-xs sm:text-xs font-bold border-0 rounded-full px-5 py-3 outline-none cursor-pointer shadow-lg uppercase tracking-widest hover:bg-[#2c3e50] transition-all appearance-none pr-10 relative"
                   style={{
                     backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='white'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`,
                     backgroundRepeat: 'no-repeat',
@@ -363,13 +365,13 @@ const ProductListPage = () => {
                       className="group bg-white rounded-[20px] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500 border border-gray-50 flex flex-col h-full"
                     >
                       <Link to={`/san-pham/${product.slug}`} className="relative aspect-square overflow-hidden bg-gray-100 block">
-                        <img 
+                        <img loading="lazy" decoding="async" 
                           src={product.image} 
                           alt={product.name}
                           className={`w-full h-full object-cover transform group-hover:scale-110 transition-all duration-700 ${hoverImgSrc ? 'lg:group-hover:opacity-0' : ''}`}
                         />
                         {hoverImgSrc && (
-                          <img 
+                          <img loading="lazy" decoding="async" 
                             src={hoverImgSrc} 
                             alt={`${product.name} alternate`}
                             className="absolute inset-0 w-full h-full object-cover transform scale-100 group-hover:scale-110 opacity-0 lg:group-hover:opacity-100 transition-all duration-700"
@@ -387,7 +389,7 @@ const ProductListPage = () => {
                               {product.price}
                             </span>
                             {product.originalPrice && (
-                              <span className="text-gray-400 text-[10px] md:text-[13px] line-through font-medium">
+                              <span className="text-gray-400 text-xs md:text-sm line-through font-medium">
                                 {product.originalPrice}
                               </span>
                             )}

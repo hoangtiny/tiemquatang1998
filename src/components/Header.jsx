@@ -43,14 +43,14 @@ const Header = () => {
     <>
       <header 
         className={`fixed top-0 left-0 right-0 z-[100] transition-all duration-300 ${
-          isScrolled ? 'bg-white shadow-md py-3' : 'bg-white/90 backdrop-blur-md py-5 border-b border-gray-100'
+          isScrolled ? 'bg-white shadow-md py-2 md:py-3' : 'bg-white/90 backdrop-blur-md py-3 md:py-5 border-b border-gray-100'
         }`}
       >
       <div className="container-custom flex items-center justify-between">
         
         {/* Mobile Menu Toggle */}
         <button 
-          className="lg:hidden text-dark focus:outline-none"
+          className="lg:hidden text-dark focus:outline-none w-11 h-11 -ml-2 flex items-center justify-center" aria-label="Mở menu"
           onClick={() => setIsMobileMenuOpen(true)}
         >
           <Menu size={24} />
@@ -61,7 +61,7 @@ const Header = () => {
           to="/"
           className="flex-shrink-0 flex items-center gap-2 cursor-pointer card-hover"
         >
-          <Logo className="w-14 h-14 md:w-[68px] md:h-[68px]" />
+          <Logo className="w-11 h-11 md:w-[68px] md:h-[68px]" />
         </Link>
 
         {/* Desktop Navigation */}
@@ -83,21 +83,21 @@ const Header = () => {
         </nav>
 
         {/* Actions (Search, Cart) */}
-        <div className="flex items-center space-x-4 sm:space-x-6">
+        <div className="flex items-center space-x-1 sm:space-x-3">
           <button 
             onClick={() => navigate('/bo-suu-tap')}
-            className="text-dark hover:text-primary transition-colors"
+            className="text-dark hover:text-primary transition-colors w-11 h-11 flex items-center justify-center" aria-label="Tìm kiếm"
           >
             <Search size={22} className="stroke-[2.5]" />
           </button>
 
           <button 
             onClick={() => navigate('/gio-hang')}
-            className="text-dark hover:text-primary transition-colors relative group"
+            className="text-dark hover:text-primary transition-colors relative group w-11 h-11 flex items-center justify-center" aria-label="Giỏ hàng"
           >
             <ShoppingCart size={22} className="stroke-[2.5]" />
             {cartCount > 0 && (
-              <span className="absolute -top-2 -right-2 bg-primary text-white text-[10px] font-bold h-4 w-4 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
+              <span className="absolute top-0 right-0 bg-primary text-white text-xs font-bold h-5 w-5 rounded-full flex items-center justify-center group-hover:scale-110 transition-transform">
                 {cartCount}
               </span>
             )}
@@ -158,10 +158,10 @@ const Header = () => {
             {/* Mobile Footer Section */}
             <div className="mt-auto pt-6 border-t border-gray-100">
               <div className="mt-10 text-center">
-                <p className="text-[10px] text-gray-dark uppercase tracking-widest font-bold">
+                <p className="text-xs text-gray-dark uppercase tracking-widest font-bold">
                   © 2026 Tiệm 1998
                 </p>
-                <p className="text-[10px] text-gray-dark/60 mt-1">
+                <p className="text-xs text-gray-dark/60 mt-1">
                   Gói trọn chân thành trong từng món quà
                 </p>
               </div>

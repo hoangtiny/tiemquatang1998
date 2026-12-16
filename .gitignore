@@ -1,1 +1,15 @@
 node_modules/
+dist/
+
+# Khóa bí mật và biến môi trường
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Log và file hệ thống
+*.log
+.DS_Store
+
+# Ảnh khách tải lên khi chạy thử (có thể chứa thông tin cá nhân)
+public/anhkhachang/

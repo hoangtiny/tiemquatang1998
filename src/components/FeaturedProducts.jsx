@@ -54,13 +54,13 @@ const FeaturedProducts = ({ products = [] }) => {
                  to={`/san-pham/${product.slug}`}
                  className="aspect-square relative overflow-hidden bg-gray-100 cursor-pointer rounded-[20px] mb-4 block"
                >
-                <img 
+                <img loading="lazy" decoding="async" 
                   src={imgSrc || 'https://via.placeholder.com/600'} 
                   alt={title}
                   className={`w-full h-full object-cover transform group-hover:scale-110 transition-all duration-700 ${hoverImgSrc ? 'lg:group-hover:opacity-0' : ''}`}
                 />
                 {hoverImgSrc && (
-                   <img 
+                   <img loading="lazy" decoding="async" 
                     src={hoverImgSrc} 
                     alt={`${title} alternate`}
                     className="absolute inset-0 w-full h-full object-cover transform scale-100 group-hover:scale-110 opacity-0 lg:group-hover:opacity-100 transition-all duration-700"
@@ -80,12 +80,12 @@ const FeaturedProducts = ({ products = [] }) => {
 
               {/* Product Info */}
               <Link to={`/san-pham/${product.slug}`} className="mt-3 md:mt-4 text-center cursor-pointer block">
-                <h3 className="text-sm md:text-lg font-black text-[#2c3e50] hover:text-primary transition-colors line-clamp-1 uppercase tracking-tight" dangerouslySetInnerHTML={{ __html: title }}>
+                <h3 className="text-sm md:text-lg font-black text-[#2c3e50] hover:text-primary transition-colors line-clamp-1 uppercase tracking-tight">{plainText(title)}
                 </h3>
                 <div className="flex flex-col md:flex-row items-center gap-1 md:gap-2 justify-center mt-1 md:mt-2">
-                  <span className="text-primary font-black text-sm md:text-lg" dangerouslySetInnerHTML={{ __html: currentPrice }}></span>
+                  <span className="text-primary font-black text-sm md:text-lg">{plainText(currentPrice)}</span>
                   {regularPrice && (
-                    <span className="text-gray-400 text-[10px] md:text-sm line-through font-medium" dangerouslySetInnerHTML={{ __html: regularPrice }}></span>
+                    <span className="text-gray-400 text-xs md:text-sm line-through font-medium">{plainText(regularPrice)}</span>
                   )}
                 </div>
               </Link>
@@ -96,5 +96,12 @@ const FeaturedProducts = ({ products = [] }) => {
     </section>
   );
 };
+
+// Chuyển HTML từ nguồn ngoài thành chữ thường, tránh chèn mã độc (XSS)
+function plainText(html) {
+  if (html === null || html === undefined) return '';
+  const doc = new DOMParser().parseFromString(String(html), 'text/html');
+  return doc.body.textContent || '';
+}
 
 export default FeaturedProducts;

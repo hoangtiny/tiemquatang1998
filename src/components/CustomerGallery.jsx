@@ -145,7 +145,7 @@ const CustomerGallery = () => {
                     </div>
                     <div className="min-w-0">
                       <p className="font-bold text-dark text-xs leading-tight truncate">{item.name}</p>
-                      <p className="text-gray-400 text-[10px] leading-tight truncate">{item.handle}</p>
+                      <p className="text-gray-400 text-xs leading-tight truncate">{item.handle}</p>
                     </div>
                     {/* Platform badge */}
                     <div className="ml-auto shrink-0">
@@ -173,7 +173,7 @@ const CustomerGallery = () => {
                   {/* Likes */}
                   <div className="flex items-center gap-1 mt-2">
                     <HeartIcon />
-                    <span className="text-[11px] text-gray-500 font-medium">{item.likes} lượt thích</span>
+                    <span className="text-xs text-gray-500 font-medium">{item.likes} lượt thích</span>
                   </div>
                 </div>
               </div>

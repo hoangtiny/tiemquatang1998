@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getProductById } from '../services/productService';
+import Seo from '../components/Seo';
 
 import { products, categories as dataCategories, cardOptions as globalCardOptions, cardMessages } from '../data/products';
 
@@ -209,10 +210,33 @@ const ProductDetailPage = ({ onNavigate }) => {
   };
 
   return (
-    <div className="bg-white min-h-screen py-10">
+    <div className="bg-white min-h-screen py-4 md:py-10 pb-36 lg:pb-10">
+      <Seo
+        title={displayData.name}
+        description={(displayData.tabs?.description || displayData.description || '').replace(/\s+/g, ' ').slice(0, 155)}
+        path={`/san-pham/${slug}`}
+        image={displayData.image}
+        type="product"
+        noindex={!productData}
+        jsonLd={productData ? {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: displayData.name,
+          image: [displayData.image, ...(displayData.additionalImages || [])].filter(Boolean).slice(0, 5).map(i => i.startsWith('http') ? i : window.location.origin + encodeURI(i)),
+          description: (displayData.description || '').replace(/\s+/g, ' ').slice(0, 300),
+          brand: { '@type': 'Brand', name: 'Tiệm 1998' },
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'VND',
+            price: String(parseInt(String(getActivePrice()).replace(/\D/g, ''), 10) || 0),
+            availability: 'https://schema.org/InStock',
+            url: window.location.origin + `/san-pham/${slug}`
+          }
+        } : null}
+      />
       <div className="container-custom">
         {/* Breadcrumb */}
-        <div className="text-sm text-gray-500 mb-8 flex items-center gap-2">
+        <div className="text-sm text-gray-500 mb-4 md:mb-8 flex flex-wrap items-center gap-2">
           <Link 
             to="/" 
             className="hover:text-primary transition-colors"
@@ -230,7 +254,7 @@ const ProductDetailPage = ({ onNavigate }) => {
           <span className="text-dark font-medium">{displayData.name}</span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-16">
           {/* Gallery Section */}
           <div className="flex flex-col gap-4">
             {/* Main Image */}
@@ -293,12 +317,12 @@ const ProductDetailPage = ({ onNavigate }) => {
 
           {/* Product Info Section */}
           <div className="flex flex-col">
-            <h1 className="text-[28px] md:text-3xl font-bold text-[#2c3e50] mb-2 uppercase">
+            <h1 className="text-2xl md:text-3xl font-bold text-[#2c3e50] mb-2">
               {displayData.name}
             </h1>
             
             <div className="flex items-center gap-3 mb-2 mt-2">
-              <span className="text-[32px] font-bold text-[#800000] leading-none">{getActivePrice()}</span>
+              <span className="text-3xl font-bold text-[#800000] leading-none">{getActivePrice()}</span>
               {displayData.originalPrice && (
                 <span className="text-gray-400 text-lg line-through font-medium self-end pb-[2px]">{displayData.originalPrice}</span>
               )}
@@ -336,7 +360,7 @@ const ProductDetailPage = ({ onNavigate }) => {
                                 setOverrideImage(val.image);
                               }
                             }}
-                            className={`relative flex items-center justify-center gap-2 px-3 py-2 border rounded-md transition-all focus:outline-none bg-white overflow-hidden min-w-[3.5rem] min-h-[2.5rem] ${
+                            className={`relative flex items-center justify-center gap-2 px-3 py-2 border rounded-md transition-all focus:outline-none bg-white overflow-hidden min-w-[3.5rem] min-h-[44px] ${
                               isSelected 
                                 ? 'border-[#8c1515] text-[#1e3a8a]' 
                                 : 'border-gray-300 text-[#3b4b5e] hover:border-gray-400'
@@ -344,7 +368,7 @@ const ProductDetailPage = ({ onNavigate }) => {
                           >
                             {val.image && <img src={val.image} className="w-6 h-6 object-cover rounded-sm" alt={val.name} />}
                             {val.icon && <span className="text-lg">{val.icon}</span>}
-                            <span className="text-sm font-medium pr-1">{val.name}</span>
+                            <span className="text-base font-medium pr-1">{val.name}</span>
                             
                             {/* Checkmark Triangle */}
                             {isSelected && (
@@ -366,8 +390,8 @@ const ProductDetailPage = ({ onNavigate }) => {
             <div className="flex flex-col gap-5 mb-10 w-full lg:w-[480px]">
               <div className="flex items-center gap-4">
                 <span className="text-[#757575] text-sm hidden sm:inline-block min-w-[70px]">Số Lượng</span>
-                <div className="flex items-center border border-gray-300 rounded-sm bg-white h-8 w-[114px]">
-                  <button onClick={() => handleQuantity('dec')} className="w-8 flex justify-center items-center text-gray-500 hover:bg-gray-50 h-full border-r border-gray-200 transition-colors">
+                <div className="flex items-center border border-gray-300 rounded-sm bg-white h-11 w-[140px]">
+                  <button onClick={() => handleQuantity('dec')} className="w-11 flex justify-center items-center text-gray-500 hover:bg-gray-50 h-full border-r border-gray-200 transition-colors">
                     <Minus size={14} />
                   </button>
                   <input 
@@ -390,9 +414,9 @@ const ProductDetailPage = ({ onNavigate }) => {
                     onBlur={() => {
                       if (quantity === '' || quantity < 1) setQuantity(1);
                     }}
-                    className="flex-1 w-full text-center text-sm font-medium text-[#ee4d2d] focus:outline-none"
+                    className="flex-1 w-full text-center text-base font-medium text-[#ee4d2d] focus:outline-none"
                   />
-                  <button onClick={() => handleQuantity('inc')} className="w-8 flex justify-center items-center text-gray-500 hover:bg-gray-50 h-full border-l border-gray-200 transition-colors">
+                  <button onClick={() => handleQuantity('inc')} className="w-11 flex justify-center items-center text-gray-500 hover:bg-gray-50 h-full border-l border-gray-200 transition-colors">
                     <Plus size={14} />
                   </button>
                 </div>
@@ -402,20 +426,19 @@ const ProductDetailPage = ({ onNavigate }) => {
               </div>
 
               {displayData?.freePhoto && (
-                <p className="text-xs sm:text-sm text-gray-500 italic mt-2 mb-4">
+                <p className="text-sm text-gray-500 italic mt-2 mb-4">
                   * Sau khi đặt hàng vui lòng liên hệ tiệm để gửi ảnh in theo yêu cầu với những sản phẩm in ảnh
                 </p>
               )}
 
-              <div className="flex flex-row gap-3 w-full">
+              <div className="fixed lg:static bottom-16 md:bottom-0 left-0 right-0 z-40 bg-white lg:bg-transparent border-t lg:border-0 border-gray-100 p-3 lg:p-0 flex flex-row gap-3 w-full shadow-[0_-4px_16px_rgba(0,0,0,0.08)] lg:shadow-none">
                 {/* Add to Cart Outline button */}
                 <button 
                   onClick={async () => {
                     const item = await getCartItem();
                     addToCart(item, quantity);
-                    alert("Thêm vào giỏ hàng thành công!");
                   }}
-                  className="flex-1 sm:flex-none h-11 px-2 sm:px-6 bg-[#ffeee8] border border-[#ee4d2d] text-[#ee4d2d] font-semibold text-xs sm:text-[15px] whitespace-nowrap rounded-sm flex items-center justify-center gap-1 sm:gap-1.5 hover:bg-[#fff5f1] transition-colors"
+                  className="flex-1 lg:flex-none h-12 px-3 lg:px-6 bg-[#ffeee8] border border-[#ee4d2d] text-[#ee4d2d] font-semibold text-base whitespace-nowrap rounded-sm flex items-center justify-center gap-1 sm:gap-1.5 hover:bg-[#fff5f1] transition-colors"
                 >
                   <ShoppingCart size={16} className="sm:w-[18px] sm:h-[18px]" />
                   <span className="hidden min-[380px]:inline">Thêm vào giỏ</span>
@@ -429,7 +452,7 @@ const ProductDetailPage = ({ onNavigate }) => {
                     addToCart(item, quantity);
                     navigate('/checkout');
                   }}
-                  className="flex-1 sm:flex-none h-11 px-3 sm:px-10 border border-[#ee4d2d] bg-[#ee4d2d] text-white font-semibold text-[13px] sm:text-[15px] whitespace-nowrap shadow-sm rounded-sm hover:opacity-90 transition-colors"
+                  className="flex-1 lg:flex-none h-12 px-3 lg:px-10 border border-[#ee4d2d] bg-[#ee4d2d] text-white font-semibold text-base whitespace-nowrap shadow-sm rounded-sm hover:opacity-90 transition-colors"
                 >
                   Mua ngay
                 </button>
@@ -440,7 +463,7 @@ const ProductDetailPage = ({ onNavigate }) => {
 
         {/* Tabs Content */}
         <div className="mt-16 sm:mt-24 w-full">
-          <div className="flex bg-[#2c3e50] text-gray-300 text-sm overflow-x-auto hide-scrollbar rounded-t-lg">
+          <div className="flex bg-[#2c3e50] text-gray-300 text-base overflow-x-auto hide-scrollbar rounded-t-lg">
             <button 
               onClick={() => setActiveTab('description')}
               className={`py-4 px-6 whitespace-nowrap font-medium transition-colors relative border-r border-[#3b4b5e] ${activeTab === 'description' ? 'text-white bg-[#3b4b5e]' : 'hover:text-white'}`}
@@ -469,7 +492,7 @@ const ProductDetailPage = ({ onNavigate }) => {
             </button>
           </div>
 
-          <div className="p-6 md:p-8 bg-[#f8f9fa] border-b border-x border-gray-200 rounded-b-lg text-[15px] text-[#3b4b5e]">
+          <div className="p-6 md:p-8 bg-[#f8f9fa] border-b border-x border-gray-200 rounded-b-lg text-base text-[#3b4b5e]">
             {activeTab === 'description' && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                 <div className="whitespace-pre-wrap leading-relaxed">{displayData.tabs?.description || displayData.description || 'Chưa có mô tả cho sản phẩm này.'}</div>
@@ -478,11 +501,11 @@ const ProductDetailPage = ({ onNavigate }) => {
 
             {activeTab === 'includes' && (
               <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="pt-2">
-                <h3 className="text-[26px] font-bold text-gray-800 mb-8 pl-4">Hộp quà bao gồm</h3>
+                <h3 className="text-xl md:text-2xl font-bold text-gray-800 mb-6 pl-4">Hộp quà bao gồm</h3>
                 {(displayData.tabs?.includes || []).length > 0 ? (
-                  <div className="relative border-l-2 border-gray-300 ml-8 space-y-10 pb-4">
+                  <div className="relative border-l-2 border-gray-300 ml-3 md:ml-8 space-y-6 md:space-y-10 pb-4">
                     {displayData.tabs.includes.map((item, idx) => (
-                      <div key={idx} className="relative flex items-center justify-between pl-8 pr-12">
+                      <div key={idx} className="relative flex items-center justify-between gap-3 pl-5 md:pl-8 md:pr-12">
                         {/* Timeline Dot */}
                         <div className="absolute -left-[7px] top-1/2 -translate-y-1/2 w-3 h-3 bg-[#3b4b5e] rounded-full"></div>
                         
@@ -491,7 +514,7 @@ const ProductDetailPage = ({ onNavigate }) => {
                           <div className="w-16 h-16 bg-gray-100 rounded-lg overflow-hidden shrink-0">
                             <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
                           </div>
-                          <span className="font-semibold text-[#3b4b5e] text-lg">{item.name}</span>
+                          <span className="font-semibold text-[#3b4b5e] text-base">{item.name}</span>
                         </div>
                         
                         {/* Quantity */}

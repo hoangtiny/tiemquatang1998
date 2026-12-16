@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Seo from '../components/Seo';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -7,7 +8,7 @@ import { Package, User, Clock, CheckCircle } from 'lucide-react';
 const AdminOrdersPage = () => {
   const [orders, setOrders] = useState([]);
   const { formatPrice } = useCart();
-  const { isAuthenticated, loading } = useAuth();
+  const { isAuthenticated, loading, logout } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -17,18 +18,26 @@ const AdminOrdersPage = () => {
   }, [isAuthenticated, loading, navigate]);
 
   useEffect(() => {
-    const savedOrders = localStorage.getItem('teamo_orders');
-    if (savedOrders) {
-      setOrders(JSON.parse(savedOrders));
-    }
-  }, []);
+    if (!isAuthenticated) return;
+    const token = localStorage.getItem('auth_token');
+    fetch('/api/orders', { headers: { Authorization: `Bearer ${token}` } })
+      .then(async (res) => {
+        if (res.status === 401) {
+          logout();
+          navigate('/login', { state: { from: { pathname: '/admin' } } });
+          return;
+        }
+        const data = await res.json();
+        if (data.success) setOrders(data.orders);
+      })
+      .catch((err) => console.error('Không tải được đơn hàng', err));
+  }, [isAuthenticated]);
 
   const handleUpdateStatus = (id, newStatus) => {
     const updatedOrders = orders.map(order => 
       order.id === id ? { ...order, status: newStatus } : order
     );
     setOrders(updatedOrders);
-    localStorage.setItem('teamo_orders', JSON.stringify(updatedOrders));
   };
 
   const getStatusBadge = (status) => {
@@ -50,6 +59,7 @@ const AdminOrdersPage = () => {
 
   return (
     <div className="bg-gray-50 min-h-screen py-10">
+      <Seo title="Quản lý đơn hàng" description="Trang quản trị đơn hàng." path="/admin" noindex />
       <div className="container-custom max-w-6xl">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold text-dark flex items-center gap-3">

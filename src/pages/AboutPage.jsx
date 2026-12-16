@@ -3,16 +3,18 @@ import { motion } from 'framer-motion';
 import { Heart, Star, Gift, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import TypewriterText from '../components/TypewriterText';
+import Seo from '../components/Seo';
 
 const AboutPage = ({ onNavigate }) => {
   return (
     <div className="bg-white min-h-screen">
+      <Seo title="Giới thiệu" description="Câu chuyện của Tiệm 1998: cửa tiệm quà tặng nhỏ tại Hà Nội, nơi bạn tự thiết kế món quà mang dấu ấn riêng." path="/gioi-thieu" />
       {/* Hero Section */}
       <section className="relative h-[400px] md:h-[500px] flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
           <img 
             src="https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=80&w=2000&auto=format&fit=crop" 
-            alt="About Us Hero" 
+            alt="Tiệm quà tặng 1998" 
             className="w-full h-full object-cover"
           />
           <div className="absolute inset-0 bg-dark/40"></div>
@@ -41,7 +43,7 @@ const AboutPage = ({ onNavigate }) => {
             <div className="w-full md:w-1/2">
               <img 
                 src="https://images.unsplash.com/photo-1513201099705-a9746e1e201f?q=80&w=800&auto=format&fit=crop" 
-                alt="Our Story" 
+                alt="Câu chuyện Tiệm 1998" 
                 className="rounded-2xl shadow-lg w-full object-cover aspect-[4/5]"
               />
             </div>

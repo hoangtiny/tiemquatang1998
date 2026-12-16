@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Seo from '../components/Seo';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { Minus, Plus, Trash2, Sparkles, Heart } from 'lucide-react';
@@ -57,19 +58,20 @@ const CartPage = () => {
   }
 
   return (
-    <div className="bg-gray-50 min-h-screen py-10">
+    <div className="bg-gray-50 min-h-screen py-6 md:py-10 pb-40 sm:pb-10">
+      <Seo title="Giỏ hàng" description="Giỏ hàng của bạn tại Tiệm 1998." path="/gio-hang" noindex />
       <div className="container-custom max-w-6xl">
-        <h1 className="text-3xl font-bold text-[#1e3a5f] mb-8">Giỏ hàng</h1>
+        <h1 className="text-2xl md:text-3xl font-bold text-[#1e3a5f] mb-5 md:mb-8">Giỏ hàng</h1>
         
         <div className="bg-white rounded-[20px] shadow-sm border border-gray-100 overflow-hidden">
           {/* Table Header */}
-          <div className="hidden md:grid grid-cols-12 gap-4 p-5 bg-[#f8fafc] border-b border-gray-100 text-[13px] font-bold text-[#475569]">
+          <div className="hidden md:grid grid-cols-12 gap-4 p-5 bg-[#f8fafc] border-b border-gray-100 text-sm font-bold text-[#475569]">
             <div className="col-span-5 flex items-center gap-4">
                <input 
                  type="checkbox" 
                  checked={selectedItems.length === cartItems.length && cartItems.length > 0}
                  onChange={toggleSelectAll}
-                 className="w-4 h-4 rounded text-[#8b1a1a] focus:ring-[#8b1a1a] border-gray-300 cursor-pointer" 
+                 className="w-6 h-6 rounded text-[#8b1a1a] focus:ring-[#8b1a1a] border-gray-300 cursor-pointer" 
                />
                <span>Thông tin sản phẩm</span>
             </div>
@@ -92,7 +94,7 @@ const CartPage = () => {
                       type="checkbox" 
                       checked={isSelected}
                       onChange={() => toggleSelect(item.cartId)}
-                      className="w-4 h-4 rounded text-[#8b1a1a] focus:ring-[#8b1a1a] border-gray-300 mt-5 cursor-pointer" 
+                      className="w-6 h-6 rounded text-[#8b1a1a] focus:ring-[#8b1a1a] border-gray-300 mt-5 cursor-pointer p-3 box-content -m-3" 
                     />
                     
                     <div className="w-24 h-24 rounded-[14px] overflow-hidden bg-gray-50 flex-shrink-0 border border-gray-100">
@@ -100,11 +102,11 @@ const CartPage = () => {
                     </div>
 
                     <div className="flex-1 min-w-0 py-1">
-                      <h3 className="font-bold text-[#1e3a5f] text-sm uppercase mb-1">{item.name}</h3>
+                      <h3 className="font-bold text-[#1e3a5f] text-base mb-1">{item.name}</h3>
                       
                       {item.isCustomBox && (
                         <div className="space-y-3 mt-3 px-1">
-                          <p className="text-[12px] font-bold text-[#2c3e50] flex items-center gap-1.5">
+                          <p className="text-sm font-bold text-[#2c3e50] flex items-center gap-1.5">
                             <Sparkles size={12} className="text-[#8b1a1a]" />
                             CHI TIẾT HỘP QUÀ:
                           </p>
@@ -115,8 +117,8 @@ const CartPage = () => {
                                   <Heart size={14} className="text-[#ee4d2d]" />
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="text-[11px] font-semibold text-[#334155] leading-none uppercase">Thiệp {item.card.name}</p>
-                                  {item.message && <p className="text-[10px] text-[#8b1a1a] italic mt-0.5 truncate max-w-[150px]">"{item.message}"</p>}
+                                  <p className="text-xs font-semibold text-[#334155] leading-none uppercase">Thiệp {item.card.name}</p>
+                                  {item.message && <p className="text-xs text-[#8b1a1a] italic mt-0.5 truncate max-w-[150px]">"{item.message}"</p>}
                                 </div>
                               </div>
                             )}
@@ -126,8 +128,8 @@ const CartPage = () => {
                                   <img src={sub.image} alt={sub.name} className="w-full h-full object-cover" />
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="text-[11px] font-medium text-[#475569] leading-tight truncate max-w-[160px]">{sub.name}</p>
-                                  <p className="text-[10px] font-bold text-[#8b1a1a]">SL: x{sub.quantity || 1}</p>
+                                  <p className="text-xs font-medium text-[#475569] leading-tight truncate max-w-[160px]">{sub.name}</p>
+                                  <p className="text-xs font-bold text-[#8b1a1a]">SL: x{sub.quantity || 1}</p>
                                 </div>
                               </div>
                             ))}
@@ -137,7 +139,7 @@ const CartPage = () => {
 
                       {!item.isCustomBox && item.category === 'Set quà' && item.tabs?.includes && (
                         <div className="space-y-3 mt-3 px-1">
-                          <p className="text-[12px] font-bold text-[#2c3e50] flex items-center gap-1.5 uppercase">
+                          <p className="text-sm font-bold text-[#2c3e50] flex items-center gap-1.5 uppercase">
                             <Sparkles size={12} className="text-[#8b1a1a]" />
                             Set quà bao gồm:
                           </p>
@@ -148,8 +150,8 @@ const CartPage = () => {
                                   <img src={sub.image} alt={sub.name} className="w-full h-full object-cover" />
                                 </div>
                                 <div className="min-w-0">
-                                  <p className="text-[11px] font-medium text-[#475569] leading-tight truncate max-w-[160px]">{sub.name}</p>
-                                  <p className="text-[10px] font-bold text-[#8b1a1a]">SL: x{sub.quantity || 1}</p>
+                                  <p className="text-xs font-medium text-[#475569] leading-tight truncate max-w-[160px]">{sub.name}</p>
+                                  <p className="text-xs font-bold text-[#8b1a1a]">SL: x{sub.quantity || 1}</p>
                                 </div>
                               </div>
                             ))}
@@ -158,7 +160,7 @@ const CartPage = () => {
                       )}
                       
                       {item.driveLink && (
-                        <p className="text-[12px] text-blue-600 mt-2 bg-blue-50 px-2 py-1 rounded inline-block">
+                        <p className="text-sm text-blue-600 mt-2 bg-blue-50 px-2 py-1 rounded inline-block">
                           Link ảnh: <a href={item.driveLink} target="_blank" rel="noreferrer" className="underline truncate max-w-[150px] inline-block align-bottom">{item.driveLink}</a>
                         </p>
                       )}
@@ -167,7 +169,7 @@ const CartPage = () => {
 
                   <div className="w-full md:col-span-2 flex justify-between md:justify-center items-center">
                     <span className="md:hidden text-xs text-gray-500">Đơn giá:</span>
-                    <span className="font-bold text-[#1e3a5f] text-[13px]">{formatPrice(itemPrice)}</span>
+                    <span className="font-bold text-[#1e3a5f] text-sm">{formatPrice(itemPrice)}</span>
                   </div>
 
                   <div className="w-full md:col-span-2 flex justify-between md:justify-center items-center">
@@ -175,14 +177,14 @@ const CartPage = () => {
                     <div className="flex items-center border border-gray-200 rounded-full px-3 py-1.5 bg-white">
                       <button 
                         onClick={() => updateQuantity(item.cartId, item.quantity - 1)}
-                        className="text-gray-400 hover:text-[#1e3a5f] px-1"
+                        className="text-gray-500 hover:text-[#1e3a5f] w-10 h-10 flex items-center justify-center"
                       >
                         <Minus size={14} strokeWidth={3} />
                       </button>
-                      <span className="text-[13px] font-bold text-[#1e3a5f] w-8 text-center">{item.quantity < 10 ? `0${item.quantity}` : item.quantity}</span>
+                      <span className="text-sm font-bold text-[#1e3a5f] w-8 text-center">{item.quantity < 10 ? `0${item.quantity}` : item.quantity}</span>
                       <button 
                         onClick={() => updateQuantity(item.cartId, item.quantity + 1)}
-                        className="text-gray-400 hover:text-[#1e3a5f] px-1"
+                        className="text-gray-500 hover:text-[#1e3a5f] w-10 h-10 flex items-center justify-center"
                       >
                         <Plus size={14} strokeWidth={3} />
                       </button>
@@ -197,7 +199,7 @@ const CartPage = () => {
                   <div className="w-full md:col-span-1 flex justify-end md:justify-center items-center">
                     <button 
                       onClick={() => removeFromCart(item.cartId)}
-                      className="text-gray-400 hover:text-[#8b1a1a] text-xs transition-colors flex items-center justify-center"
+                      className="text-gray-500 hover:text-[#8b1a1a] text-sm min-h-[44px] px-3 transition-colors flex items-center justify-center"
                     >
                       <span className="md:hidden mr-1 text-[#8b1a1a] font-medium">Xóa</span>
                       <span className="hidden md:inline">Xóa</span>
@@ -223,9 +225,9 @@ const CartPage = () => {
               <button 
                 onClick={handleCheckout}
                 disabled={selectedItems.length === 0}
-                className={`flex-1 sm:flex-none px-6 py-3.5 rounded-full text-[13px] font-bold shadow-lg transition-transform ${selectedItems.length > 0 ? 'bg-[#8b1a1a] text-white hover:-translate-y-1 shadow-[#8b1a1a]/25' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
+                className={`flex-1 sm:flex-none px-6 py-4 rounded-full text-base font-bold shadow-lg transition-transform ${selectedItems.length > 0 ? 'bg-[#8b1a1a] text-white hover:-translate-y-1 shadow-[#8b1a1a]/25' : 'bg-gray-200 text-gray-400 cursor-not-allowed'}`}
               >
-                Thanh toán
+                Đặt hàng
               </button>
            </div>
         </div>

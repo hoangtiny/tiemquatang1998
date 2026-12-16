@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Search, Package, Calendar, Tag, CreditCard, ArrowRight, Loader2, Phone } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Seo from '../components/Seo';
 
 const OrderLookupPage = () => {
     const [phone, setPhone] = useState('');
@@ -25,14 +26,18 @@ const OrderLookupPage = () => {
         setSearched(true);
 
         try {
-            // Google Apps Script Web App URL
-            const url = `https://script.google.com/macros/s/AKfycbxVED513w1lxzHT-IqFTlUyAbkQZbTJ64bcUYn-UGEqu4qxJZGoeTeCC-Je6KZ37mka6A/exec?phone=${phone.trim()}`;
-            
-            const response = await fetch(url);
+            const response = await fetch('/api/lookupOrder', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phone: trimmedPhone })
+            });
             const data = await response.json();
-            
-            if (Array.isArray(data)) {
-                setOrders(data);
+
+            if (response.status === 429) {
+                setError(data.message || 'Bạn tra cứu quá nhiều lần. Vui lòng thử lại sau.');
+                setOrders([]);
+            } else if (data.success && Array.isArray(data.orders)) {
+                setOrders(data.orders);
             } else {
                 setOrders([]);
             }
@@ -53,6 +58,7 @@ const OrderLookupPage = () => {
 
     return (
         <div className="bg-gray-50 min-h-screen py-16 md:py-24">
+            <Seo title="Kiểm tra đơn hàng" description="Tra cứu trạng thái đơn hàng tại Tiệm 1998 bằng số điện thoại." path="/kiem-tra-don-hang" noindex />
             <div className="container-custom max-w-4xl">
                 
                 {/* Header */}
@@ -174,7 +180,7 @@ const OrderLookupPage = () => {
                                                         <Package size={28} />
                                                     </div>
                                                     <div>
-                                                        <p className="text-[10px] text-gray-400 font-black uppercase tracking-widest mb-1">Mã đơn hàng</p>
+                                                        <p className="text-xs text-gray-400 font-black uppercase tracking-widest mb-1">Mã đơn hàng</p>
                                                         <h3 className="text-xl font-black text-dark tracking-tight">{order['Mã Đơn']}</h3>
                                                     </div>
                                                 </div>
@@ -188,14 +194,14 @@ const OrderLookupPage = () => {
                                                     <div>
                                                         <div className="flex items-center gap-2 text-gray-400 mb-2">
                                                             <Calendar size={14} strokeWidth={3} />
-                                                            <span className="text-[10px] font-black uppercase tracking-widest">Ngày đặt hàng</span>
+                                                            <span className="text-xs font-black uppercase tracking-widest">Ngày đặt hàng</span>
                                                         </div>
                                                         <p className="text-dark font-bold">{order['Thời Gian']}</p>
                                                     </div>
                                                     <div>
                                                         <div className="flex items-center gap-2 text-gray-400 mb-2">
                                                             <Tag size={14} strokeWidth={3} />
-                                                            <span className="text-[10px] font-black uppercase tracking-widest">Chi tiết sản phẩm</span>
+                                                            <span className="text-xs font-black uppercase tracking-widest">Chi tiết sản phẩm</span>
                                                         </div>
                                                         <div className="bg-gray-50 rounded-2xl p-4 border border-gray-100/50">
                                                             <p className="text-dark text-sm leading-relaxed whitespace-pre-wrap">{order['Chi Tiết Đơn Hàng']}</p>
@@ -206,22 +212,22 @@ const OrderLookupPage = () => {
                                                     <div>
                                                         <div className="flex items-center gap-2 text-gray-400 mb-2">
                                                             <CreditCard size={14} strokeWidth={3} />
-                                                            <span className="text-[10px] font-black uppercase tracking-widest">Tổng thanh toán</span>
+                                                            <span className="text-xs font-black uppercase tracking-widest">Tổng thanh toán</span>
                                                         </div>
                                                         <p className="text-2xl font-black text-primary tracking-tight">{order['Tổng Tiền']}</p>
                                                         <div className="flex gap-4 mt-1">
-                                                            <p className="text-[11px] text-gray-500 font-medium italic">Đã cọc: {order['Đã Cọc']}</p>
-                                                            <p className="text-[11px] text-primary font-bold italic">Còn lại: {order['Số Tiền Còn Lại']}</p>
+                                                            <p className="text-xs text-gray-500 font-medium italic">Đã cọc: {order['Đã Cọc']}</p>
+                                                            <p className="text-xs text-primary font-bold italic">Còn lại: {order['Số Tiền Còn Lại']}</p>
                                                         </div>
                                                         {order['Hình Thức'] && (
-                                                            <p className="text-[10px] text-white bg-dark/20 px-2 py-0.5 rounded mt-2 inline-block font-bold">
+                                                            <p className="text-xs text-white bg-dark/20 px-2 py-0.5 rounded mt-2 inline-block font-bold">
                                                                 Thanh toán: {order['Hình Thức']}
                                                             </p>
                                                         )}
                                                     </div>
                                                     <div className="pt-2">
                                                         <div className="bg-primary/5 rounded-2xl p-4 border border-primary/10">
-                                                            <p className="text-[10px] font-black text-primary uppercase tracking-widest mb-1">Ghi chú</p>
+                                                            <p className="text-xs font-black text-primary uppercase tracking-widest mb-1">Ghi chú</p>
                                                             <p className="text-sm text-dark/70 italic leading-snug">
                                                                 {order['Ghi Chú'] || 'Không có ghi chú nào cho đơn hàng này.'}
                                                             </p>

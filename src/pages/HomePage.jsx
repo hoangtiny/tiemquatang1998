@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Hero from '../components/Hero';
+import Seo from '../components/Seo';
 import Categories from '../components/Categories';
 import FeaturedProducts from '../components/FeaturedProducts';
 import FeaturedImages from '../components/FeaturedImages';
@@ -27,6 +28,7 @@ const HomePage = () => {
 
   return (
     <>
+      <Seo title="Set quà, hộp quà in ảnh theo yêu cầu" description="Tiệm 1998: set quà tặng, hộp quà tự làm, móc khóa và ảnh in theo yêu cầu cho sinh nhật, kỷ niệm, tốt nghiệp. Đặt nhanh qua Zalo hoặc Instagram." path="/" image="/anhdep/banner.jpg" />
       <Hero />
       <Categories />
       {loading ? (

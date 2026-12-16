@@ -50,7 +50,7 @@ const SocialProof = () => {
                 "{review.content}"
               </p>
               <div className="flex items-center gap-4 border-t border-gray-100 pt-6">
-                <img 
+                <img loading="lazy" decoding="async" 
                   src={review.image} 
                   alt={review.name}
                   className="w-12 h-12 rounded-full object-cover border-2 border-primary-light" 
