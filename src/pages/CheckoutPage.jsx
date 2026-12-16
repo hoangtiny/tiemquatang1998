@@ -3,7 +3,6 @@ import Seo from '../components/Seo';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { CheckCircle2, Sparkles, Heart, MessageCircle, Minus, Plus, Copy, Instagram } from 'lucide-react';
 import { useCart } from '../context/CartContext';
-import { sendOrderEmail } from '../services/emailService';
 
 const ZALO_URL = 'https://zalo.me/0339267766';
 const INSTAGRAM_URL = 'https://ig.me/m/tiemquatang1998';
@@ -181,9 +180,6 @@ const CheckoutPage = () => {
         body: JSON.stringify({ ...orderData, items: itemsForSheets })
       });
       if (!sheetRes.ok) throw new Error('submitOrder failed: ' + sheetRes.status);
-
-      // 3. Email thông báo (lỗi email không chặn đơn)
-      await sendOrderEmail(orderData);
 
       setOrderId(id);
       setOrderText(buildOrderText(id, fullAddress));
