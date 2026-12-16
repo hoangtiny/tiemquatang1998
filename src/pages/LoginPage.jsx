@@ -16,7 +16,7 @@ const LoginPage = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const from = location.state?.from?.pathname || '/';
+  const from = location.state?.from?.pathname || '/quan-tri';
 
   const handleSubmit = async (e) => {
     e.preventDefault();

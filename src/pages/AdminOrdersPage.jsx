@@ -3,9 +3,11 @@ import Seo from '../components/Seo';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
-import { Package, User, Clock, CheckCircle } from 'lucide-react';
+import { Package, User, Clock, CheckCircle, ShoppingBag, LogOut } from 'lucide-react';
+import AdminProductsManager from '../components/AdminProductsManager';
 
 const AdminOrdersPage = () => {
+  const [activeTab, setActiveTab] = useState('products');
   const [orders, setOrders] = useState([]);
   const { formatPrice } = useCart();
   const { isAuthenticated, loading, logout } = useAuth();
@@ -57,21 +59,59 @@ const AdminOrdersPage = () => {
     );
   }
 
+  const handleUnauthorized = () => {
+    logout();
+    navigate('/dang-nhap', { state: { from: { pathname: '/quan-tri' } } });
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/dang-nhap');
+  };
+
   return (
-    <div className="bg-gray-50 min-h-screen py-10">
-      <Seo title="Quản lý đơn hàng" description="Trang quản trị đơn hàng." path="/quan-tri" noindex />
+    <div className="bg-gray-50 min-h-screen py-8">
+      <Seo title="Quản trị Tiệm 1998" description="Trang quản trị sản phẩm và đơn hàng." path="/quan-tri" noindex />
       <div className="container-custom max-w-6xl">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="text-3xl font-bold text-dark flex items-center gap-3">
-            <Package className="text-primary" size={32} />
-            Quản Lý Đơn Hàng (Mock Admin)
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <h1 className="text-2xl sm:text-3xl font-bold text-dark flex items-center gap-3">
+            <ShoppingBag className="text-primary" size={30} />
+            Trang Quản Trị
           </h1>
-          <div className="bg-white px-4 py-2 rounded-lg shadow-sm font-semibold text-primary">
-            Tổng cộng: {orders.length} đơn
-          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="self-start sm:self-auto px-4 py-2 rounded-xl bg-white border border-gray-200 hover:bg-gray-100 text-sm font-semibold text-gray-700 flex items-center gap-2"
+          >
+            <LogOut size={16} /> Đăng xuất
+          </button>
         </div>
 
-        {orders.length === 0 ? (
+        {/* Chuyển đổi giữa Quản lý sản phẩm và Đơn hàng */}
+        <div className="flex gap-2 mb-6 bg-white p-1.5 rounded-2xl shadow-sm border border-gray-100 w-fit">
+          <button
+            type="button"
+            onClick={() => setActiveTab('products')}
+            className={`px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors ${
+              activeTab === 'products' ? 'bg-primary text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50'
+            }`}
+          >
+            <ShoppingBag size={17} /> Sản phẩm
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('orders')}
+            className={`px-5 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-colors ${
+              activeTab === 'orders' ? 'bg-primary text-white shadow-sm' : 'text-gray-600 hover:bg-gray-50'
+            }`}
+          >
+            <Package size={17} /> Đơn hàng ({orders.length})
+          </button>
+        </div>
+
+        {activeTab === 'products' ? (
+          <AdminProductsManager onUnauthorized={handleUnauthorized} />
+        ) : orders.length === 0 ? (
           <div className="bg-white rounded-2xl p-10 text-center shadow-sm">
             <p className="text-xl text-gray-500">Chưa có đơn hàng nào được đặt.</p>
           </div>

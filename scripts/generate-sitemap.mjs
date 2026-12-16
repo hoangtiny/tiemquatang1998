@@ -3,9 +3,17 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { rawProducts, generateSlug } from '../src/data/products.js';
+
+const generateSlug = (text) =>
+  String(text || '').toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-');
 
 const dir = path.dirname(fileURLToPath(import.meta.url));
+const rawProducts = JSON.parse(fs.readFileSync(path.resolve(dir, '../src/data/products.json'), 'utf8'));
 const site = (process.env.SITE_URL || '').replace(/\/$/, '');
 
 if (!site) {
@@ -17,7 +25,7 @@ const today = new Date().toISOString().slice(0, 10);
 const pages = ['/', '/san-pham', '/gioi-thieu']; // '/tu-lam-hop-qua' tạm ẩn
 const urls = [
   ...pages.map(p => ({ loc: site + p, priority: p === '/' ? '1.0' : '0.8' })),
-  ...rawProducts.filter(p => !p.isShell).map(p => ({ loc: `${site}/san-pham/${generateSlug(p.name)}`, priority: '0.7' })),
+  ...rawProducts.filter(p => !p.isShell && !p.hidden).map(p => ({ loc: `${site}/san-pham/${generateSlug(p.name)}`, priority: '0.7' })),
 ];
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
