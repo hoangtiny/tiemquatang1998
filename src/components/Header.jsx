@@ -30,6 +30,7 @@ const Header = () => {
     { name: 'Trang Chủ', route: '/' },
     // Tạm ẩn: { name: 'Tự làm hộp quà', route: '/tu-lam-hop-qua' },
     { name: 'Sản Phẩm', route: '/san-pham' },
+    { name: 'Hướng dẫn đặt hàng', route: '/huong-dan-dat-hang' },
     { name: 'Kiểm tra đơn hàng', route: '/kiem-tra-don-hang' },
     { name: 'Giới Thiệu', route: '/gioi-thieu' },
   ];

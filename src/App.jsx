@@ -11,6 +11,7 @@ import CheckoutPage from './pages/CheckoutPage';
 import AdminOrdersPage from './pages/AdminOrdersPage';
 import OrderLookupPage from './pages/OrderLookupPage';
 import AboutPage from './pages/AboutPage';
+import OrderGuidePage from './pages/OrderGuidePage';
 import LoginPage from './pages/LoginPage';
 import CartPage from './pages/CartPage';
 import { CartProvider } from './context/CartContext';
@@ -40,6 +41,7 @@ function App() {
               <Route path="/thanh-toan" element={<CheckoutPage />} />
               <Route path="/tu-lam-hop-qua" element={<Navigate to="/san-pham" replace />} />
               <Route path="/kiem-tra-don-hang" element={<OrderLookupPage />} />
+              <Route path="/huong-dan-dat-hang" element={<OrderGuidePage />} />
               <Route path="/gioi-thieu" element={<AboutPage />} />
               <Route path="/quan-tri" element={<AdminOrdersPage />} />
               <Route path="/dang-nhap" element={<LoginPage />} />

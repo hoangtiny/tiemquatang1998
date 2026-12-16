@@ -42,6 +42,7 @@ const Footer = () => {
               <li><Link to="/san-pham" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Sản phẩm</Link></li>
               <li><Link to="/san-pham" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Hộp quà có sẵn</Link></li>
               {/* Tạm ẩn: <li><Link to="/tu-lam-hop-qua" ...>Tự làm hộp quà</Link></li> */}
+              <li><Link to="/huong-dan-dat-hang" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Hướng dẫn đặt hàng</Link></li>
               <li><Link to="/kiem-tra-don-hang" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Kiểm tra đơn hàng</Link></li>
               <li><Link to="/gioi-thieu" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Giới thiệu</Link></li>
             </ul>
