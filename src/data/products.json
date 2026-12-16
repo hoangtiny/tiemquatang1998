@@ -663,6 +663,7 @@
       "description": "Chứng Nhận In Theo Yêu Cầu - Món Quà Ý Nghĩa Độc Đáo.\nGiấy chứng nhận in theo yêu cầu của Tiệm 1998 là cách hoàn hảo để vinh danh tình cảm, tình bạn hoặc các sự kiện kỷ niệm đáng nhớ. Thiết kế tinh tế, sắc sảo tôn vinh mọi mối quan hệ.",
       "video": "",
       "includes": []
-    }
+    },
+    "hidden": true
   }
 ]
