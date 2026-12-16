@@ -93,7 +93,7 @@ const AboutPage = ({ onNavigate }) => {
                 <Gift size={32} />
               </div>
               <h3 className="text-xl font-bold text-dark mb-3">Cá Nhân Hoá</h3>
-              <p className="text-gray-600 text-sm leading-relaxed">Thiết kế hộp quà độc bản của riêng bạn qua tính năng Tự Làm Hộp Quà thông minh.</p>
+              <p className="text-gray-600 text-sm leading-relaxed">Nhận in ảnh, khắc tên và thiết kế quà tặng theo yêu cầu riêng của bạn.</p>
             </div>
 
             <div className="bg-white p-8 rounded-2xl shadow-sm text-center hover:-translate-y-2 transition-transform duration-300">
@@ -114,21 +114,15 @@ const AboutPage = ({ onNavigate }) => {
             Sẵn sàng khám phá thế giới quà tặng?
           </h2>
           <TypewriterText 
-            text="Hàng trăm mẫu thiết kế đã sẵn sàng hoặc bạn có thể tự tay tạo nên hộp quà độc đáo ngay hôm nay!"
+            text="Hàng trăm mẫu thiết kế đã sẵn sàng để bạn lựa chọn ngay hôm nay!"
             className="text-gray-600 mb-10 max-w-xl mx-auto text-lg"
           />
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link 
-              to="/bo-suu-tap"
+              to="/san-pham"
               className="btn-primary h-14 px-8 text-lg font-bold shadow-lg shadow-primary/30 inline-flex items-center justify-center"
             >
-              Xem Bộ Sưu Tập
-            </Link>
-            <Link 
-              to="/tu-lam-hop-qua"
-              className="btn-outline h-14 px-8 text-lg font-bold hover:bg-gray-50 inline-flex items-center justify-center"
-            >
-              Tự Làm Hộp Quà
+              Xem Sản Phẩm
             </Link>
           </div>
         </div>

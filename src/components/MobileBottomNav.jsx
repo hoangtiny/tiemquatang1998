@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Home, Search, Gift, ShoppingBag } from 'lucide-react';
+import { Home, Search, Package, ShoppingBag } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 
 const MobileBottomNav = () => {
@@ -8,8 +8,9 @@ const MobileBottomNav = () => {
 
   const navItems = [
     { to: '/', icon: Home, label: 'Trang chủ' },
-    { to: '/bo-suu-tap', icon: Search, label: 'Bộ sưu tập' },
-    { to: '/tu-lam-hop-qua', icon: Gift, label: 'Tạo hộp quà' },
+    { to: '/san-pham', icon: Search, label: 'Sản phẩm' },
+    // Tạm ẩn mục Tự làm hộp quà, thay bằng Kiểm tra đơn hàng
+    { to: '/kiem-tra-don-hang', icon: Package, label: 'Tra đơn' },
     { to: '/gio-hang', icon: ShoppingBag, label: 'Giỏ hàng', badge: cartCount },
   ];
 

@@ -35,7 +35,7 @@ const Hero = () => {
               className="text-base md:text-xl text-gray-100 max-w-lg font-medium opacity-90 leading-relaxed"
             />
           </div>
-          <Link to="/bo-suu-tap" className="btn-primary flex items-center gap-2 group text-base w-fit">
+          <Link to="/san-pham" className="btn-primary flex items-center gap-2 group text-base w-fit">
             Khám phá ngay
             <ChevronRight size={18} className="group-hover:translate-x-1 transition-transform" />
           </Link>

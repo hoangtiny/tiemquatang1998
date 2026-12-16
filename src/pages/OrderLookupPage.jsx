@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Search, Package, Calendar, Tag, CreditCard, ArrowRight, Loader2, Phone } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Seo from '../components/Seo';
+import { normalizePhone } from '../utils/phone';
 
 const OrderLookupPage = () => {
     const [phone, setPhone] = useState('');
@@ -12,12 +13,10 @@ const OrderLookupPage = () => {
 
     const handleSearch = async (e) => {
         e.preventDefault();
-        const trimmedPhone = phone.trim();
-        
-        // Validation: Exact 10 digits (Standard Vietnamese Phone Format)
-        const phoneRegex = /^(0|84)?[0-9]{9}$/;
-        if (!phoneRegex.test(trimmedPhone)) {
-            setError("Vui lòng nhập số điện thoại hợp lệ (ví dụ: 0912345678)");
+        // Chấp nhận 0xxxxxxxxx hoặc +84xxxxxxxxx, chuẩn hóa về 0xxxxxxxxx
+        const trimmedPhone = normalizePhone(phone);
+        if (!trimmedPhone) {
+            setError("Vui lòng nhập số điện thoại hợp lệ (ví dụ: 0912345678 hoặc +84912345678)");
             return;
         }
 

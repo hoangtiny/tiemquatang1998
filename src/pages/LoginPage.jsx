@@ -39,7 +39,7 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-[calc(100vh-88px)] flex items-center justify-center px-4 py-12 bg-gray-50/50">
-      <Seo title="Đăng nhập" description="Đăng nhập quản trị Tiệm 1998." path="/login" noindex />
+      <Seo title="Đăng nhập" description="Đăng nhập quản trị Tiệm 1998." path="/dang-nhap" noindex />
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

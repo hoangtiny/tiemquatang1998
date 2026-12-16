@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import ProductListPage from './pages/ProductListPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import CheckoutPage from './pages/CheckoutPage';
-import CreateGiftBoxPage from './pages/CreateGiftBoxPage';
+// Tạm ẩn trang Tự làm hộp quà (file vẫn giữ trong src/pages/CreateGiftBoxPage.jsx)
+// import CreateGiftBoxPage from './pages/CreateGiftBoxPage';
 import AdminOrdersPage from './pages/AdminOrdersPage';
 import OrderLookupPage from './pages/OrderLookupPage';
 import AboutPage from './pages/AboutPage';
@@ -34,15 +35,20 @@ function App() {
           <main className="flex-grow pt-[68px] md:pt-[88px] pb-20 md:pb-0">
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/bo-suu-tap" element={<ProductListPage />} />
+              <Route path="/san-pham" element={<ProductListPage />} />
               <Route path="/san-pham/:slug" element={<ProductDetailPage />} />
-              <Route path="/checkout" element={<CheckoutPage />} />
-              <Route path="/tu-lam-hop-qua" element={<CreateGiftBoxPage />} />
+              <Route path="/thanh-toan" element={<CheckoutPage />} />
+              <Route path="/tu-lam-hop-qua" element={<Navigate to="/san-pham" replace />} />
               <Route path="/kiem-tra-don-hang" element={<OrderLookupPage />} />
               <Route path="/gioi-thieu" element={<AboutPage />} />
-              <Route path="/admin" element={<AdminOrdersPage />} />
-              <Route path="/login" element={<LoginPage />} />
+              <Route path="/quan-tri" element={<AdminOrdersPage />} />
+              <Route path="/dang-nhap" element={<LoginPage />} />
               <Route path="/gio-hang" element={<CartPage />} />
+              {/* Chuyển hướng các đường dẫn cũ sang tiếng Việt */}
+              <Route path="/bo-suu-tap" element={<Navigate to="/san-pham" replace />} />
+              <Route path="/checkout" element={<Navigate to="/thanh-toan" replace />} />
+              <Route path="/admin" element={<Navigate to="/quan-tri" replace />} />
+              <Route path="/login" element={<Navigate to="/dang-nhap" replace />} />
             </Routes>
           </main>
           

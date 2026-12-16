@@ -214,10 +214,10 @@ const ProductListPage = () => {
 
   return (
     <div className="bg-gray-50 min-h-screen py-12">
-      <Seo title="Bộ sưu tập quà tặng" description="Bộ sưu tập set quà, hộp quà, móc khóa và ảnh in theo yêu cầu của Tiệm 1998. Lọc theo dịp, mức giá và đặt nhanh qua Zalo hoặc Instagram." path="/bo-suu-tap" />
+      <Seo title="Sản phẩm quà tặng" description="Sản phẩm set quà, hộp quà, móc khóa và ảnh in theo yêu cầu của Tiệm 1998. Lọc theo dịp, mức giá và đặt nhanh qua Zalo hoặc Instagram." path="/san-pham" />
       <div className="container-custom">
         <div className="mb-12 text-center">
-          <h1 className="text-4xl md:text-5xl font-black text-dark mb-4">Bộ Sưu Tập</h1>
+          <h1 className="text-4xl md:text-5xl font-black text-dark mb-4">Sản Phẩm</h1>
           <TypewriterText 
             text="Khám phá những set quà tặng ý nghĩa và các sản phẩm lẻ tinh tế dành riêng cho những dịp đặc biệt của bạn."
             className="text-gray-dark max-w-2xl mx-auto"

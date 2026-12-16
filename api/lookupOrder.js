@@ -1,10 +1,10 @@
 // File: api/lookupOrder.js - tra cứu đơn theo số điện thoại, link Google Sheets được giấu ở server
 import { getIp, isSameOrigin } from './_auth.js';
+import { normalizePhone } from './_phone.js';
 
 const hits = new Map();
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 5;
-const PHONE_REGEX = /^0(3|5|7|8|9)[0-9]{8}$/;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -25,8 +25,8 @@ export default async function handler(req, res) {
     rec.count += 1;
   }
 
-  const phone = String(req.body?.phone || '').trim();
-  if (!PHONE_REGEX.test(phone)) {
+  const phone = normalizePhone(req.body?.phone);
+  if (!phone) {
     return res.status(400).json({ success: false, message: 'Số điện thoại không hợp lệ' });
   }
 

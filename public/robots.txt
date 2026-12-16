@@ -1,8 +1,8 @@
 User-agent: *
 Allow: /
-Disallow: /admin
-Disallow: /login
-Disallow: /checkout
+Disallow: /quan-tri
+Disallow: /dang-nhap
+Disallow: /thanh-toan
 Disallow: /gio-hang
 Disallow: /kiem-tra-don-hang
 Disallow: /api/

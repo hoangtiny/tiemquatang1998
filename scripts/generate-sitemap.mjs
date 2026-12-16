@@ -14,7 +14,7 @@ if (!site) {
 }
 
 const today = new Date().toISOString().slice(0, 10);
-const pages = ['/', '/bo-suu-tap', '/tu-lam-hop-qua', '/gioi-thieu'];
+const pages = ['/', '/san-pham', '/gioi-thieu']; // '/tu-lam-hop-qua' tạm ẩn
 const urls = [
   ...pages.map(p => ({ loc: site + p, priority: p === '/' ? '1.0' : '0.8' })),
   ...rawProducts.filter(p => !p.isShell).map(p => ({ loc: `${site}/san-pham/${generateSlug(p.name)}`, priority: '0.7' })),

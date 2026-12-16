@@ -39,9 +39,9 @@ const Footer = () => {
             <h4 className="text-gray-900 font-semibold mb-6 uppercase text-sm tracking-widest">Liên kết nhanh</h4>
             <ul className="space-y-1">
               <li><Link to="/" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Trang chủ</Link></li>
-              <li><Link to="/bo-suu-tap" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Bộ sưu tập</Link></li>
-              <li><Link to="/bo-suu-tap" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Hộp quà có sẵn</Link></li>
-              <li><Link to="/tu-lam-hop-qua" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Tự làm hộp quà</Link></li>
+              <li><Link to="/san-pham" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Sản phẩm</Link></li>
+              <li><Link to="/san-pham" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Hộp quà có sẵn</Link></li>
+              {/* Tạm ẩn: <li><Link to="/tu-lam-hop-qua" ...>Tự làm hộp quà</Link></li> */}
               <li><Link to="/kiem-tra-don-hang" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Kiểm tra đơn hàng</Link></li>
               <li><Link to="/gioi-thieu" className="text-gray-600 hover:text-primary transition-colors text-base inline-block py-2">Giới thiệu</Link></li>
             </ul>

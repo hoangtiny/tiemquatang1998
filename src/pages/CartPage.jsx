@@ -31,7 +31,7 @@ const CartPage = () => {
 
   const handleCheckout = () => {
     if (selectedItems.length === 0) return;
-    navigate('/checkout', { state: { selectedItems } });
+    navigate('/thanh-toan', { state: { selectedItems } });
   };
 
   const calculateTotal = () => {
@@ -50,7 +50,7 @@ const CartPage = () => {
           <Trash2 size={40} />
         </div>
         <h2 className="text-2xl font-bold mb-4 text-[#1e3a5f]">Giỏ hàng của bạn đang trống</h2>
-        <button onClick={() => navigate('/bo-suu-tap')} className="bg-[#8b1a1a] text-white px-8 py-3 rounded-full font-bold hover:bg-[#701414] transition-colors shadow-lg">
+        <button onClick={() => navigate('/san-pham')} className="bg-[#8b1a1a] text-white px-8 py-3 rounded-full font-bold hover:bg-[#701414] transition-colors shadow-lg">
           Tiếp tục mua sắm
         </button>
       </div>

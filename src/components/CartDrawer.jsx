@@ -54,7 +54,7 @@ const CartDrawer = ({ onCheckout, onNavigate }) => {
                   <button 
                     onClick={() => {
                       toggleCart();
-                      navigate('/bo-suu-tap');
+                      navigate('/san-pham');
                     }}
                     className="btn-outline mt-4"
                   >
@@ -135,7 +135,7 @@ const CartDrawer = ({ onCheckout, onNavigate }) => {
                 <button 
                   onClick={() => {
                     toggleCart();
-                    navigate('/checkout');
+                    navigate('/thanh-toan');
                   }}
                   className="w-full btn-primary text-lg h-14 flex items-center justify-center shadow-lg shadow-primary/20 hover:shadow-primary/40"
                 >

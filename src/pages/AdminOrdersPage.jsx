@@ -13,7 +13,7 @@ const AdminOrdersPage = () => {
 
   useEffect(() => {
     if (!loading && !isAuthenticated) {
-      navigate('/login', { state: { from: { pathname: '/admin' } } });
+      navigate('/dang-nhap', { state: { from: { pathname: '/quan-tri' } } });
     }
   }, [isAuthenticated, loading, navigate]);
 
@@ -24,7 +24,7 @@ const AdminOrdersPage = () => {
       .then(async (res) => {
         if (res.status === 401) {
           logout();
-          navigate('/login', { state: { from: { pathname: '/admin' } } });
+          navigate('/dang-nhap', { state: { from: { pathname: '/quan-tri' } } });
           return;
         }
         const data = await res.json();
@@ -59,7 +59,7 @@ const AdminOrdersPage = () => {
 
   return (
     <div className="bg-gray-50 min-h-screen py-10">
-      <Seo title="Quản lý đơn hàng" description="Trang quản trị đơn hàng." path="/admin" noindex />
+      <Seo title="Quản lý đơn hàng" description="Trang quản trị đơn hàng." path="/quan-tri" noindex />
       <div className="container-custom max-w-6xl">
         <div className="flex items-center justify-between mb-8">
           <h1 className="text-3xl font-bold text-dark flex items-center gap-3">

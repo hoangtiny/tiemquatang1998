@@ -3,12 +3,12 @@ import Seo from '../components/Seo';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { CheckCircle2, Sparkles, Heart, MessageCircle, Minus, Plus, Copy, Instagram } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { normalizePhone } from '../utils/phone';
 
 const ZALO_URL = 'https://zalo.me/0339267766';
 const INSTAGRAM_URL = 'https://ig.me/m/tiemquatang1998';
 const MESSENGER_URL = 'https://m.me/tiemquatang1998.official';
 const STORE_ADDRESS = '16C ngõ 14 Hậu Ái, Sơn Đồng, Hà Nội';
-const PHONE_REGEX = /^0(3|5|7|8|9)[0-9]{8}$/;
 
 const inputClass = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-base focus:ring-2 focus:ring-[#8b1a1a]/20 focus:border-[#8b1a1a] outline-none transition-all placeholder:text-gray-400 bg-white';
 const labelClass = 'block text-sm font-bold text-[#2c3e50] mb-1.5';
@@ -84,14 +84,15 @@ const CheckoutPage = () => {
   const shippingFee = deliveryMethod === 'pickup' ? 0 : ((subtotal - discountAmount) >= 399000 ? 0 : 20000);
   const finalTotal = subtotal + shippingFee - discountAmount;
 
-  const isFormValid = customerName.trim() !== '' && PHONE_REGEX.test(phone) &&
+  const normalizedPhone = normalizePhone(phone);
+  const isFormValid = customerName.trim() !== '' && normalizedPhone !== '' &&
     (deliveryMethod === 'pickup' || address.trim() !== '');
 
   const buildOrderText = (id, fullAddress) => {
     const lines = [
       `ĐƠN HÀNG ${id}`,
       `Họ tên: ${customerName}`,
-      `SĐT: ${phone}`,
+      `SĐT: ${normalizedPhone}`,
       `${deliveryMethod === 'pickup' ? 'Nhận tại cửa hàng' : 'Giao tới'}: ${fullAddress}`,
       '',
       'Sản phẩm:',
@@ -123,7 +124,7 @@ const CheckoutPage = () => {
       date: new Date().toLocaleString('vi-VN'),
       customer: {
         name: customerName,
-        phone,
+        phone: normalizedPhone,
         email: '',
         address: fullAddress,
         note,
@@ -263,14 +264,14 @@ document.body.removeChild(ta);
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center bg-gray-50 p-4">
         <h2 className="text-xl font-bold mb-4 text-[#1e3a5f] text-center">Chưa có sản phẩm nào để đặt</h2>
-        <button onClick={() => navigate('/bo-suu-tap')} className="bg-[#8b1a1a] text-white px-8 h-12 rounded-full font-bold text-base shadow-lg">Tiếp tục mua sắm</button>
+        <button onClick={() => navigate('/san-pham')} className="bg-[#8b1a1a] text-white px-8 h-12 rounded-full font-bold text-base shadow-lg">Tiếp tục mua sắm</button>
       </div>
     );
   }
 
   return (
     <div className="bg-gray-50 min-h-screen py-6 md:py-12">
-      <Seo title="Đặt hàng" description="Điền thông tin nhận hàng để gửi đơn cho Tiệm 1998." path="/checkout" noindex />
+      <Seo title="Đặt hàng" description="Điền thông tin nhận hàng để gửi đơn cho Tiệm 1998." path="/thanh-toan" noindex />
       <div className="container-custom max-w-6xl">
         <h1 className="text-2xl md:text-3xl font-bold text-[#1e3a5f] mb-6">Đặt hàng</h1>
 
@@ -299,7 +300,10 @@ document.body.removeChild(ta);
 
             <div>
               <label className={labelClass}>Số điện thoại <span className="text-[#8b1a1a]">*</span></label>
-              <input type="tel" inputMode="numeric" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required pattern="^0(3|5|7|8|9)[0-9]{8}$" placeholder="Ví dụ: 0339267766" className={inputClass} />
+              <input type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} required placeholder="Ví dụ: 0339267766 hoặc +84339267766" className={inputClass} />
+              {phone.trim() !== '' && normalizedPhone === '' && (
+                <p className="mt-1.5 text-sm text-[#8b1a1a]">Số điện thoại chưa đúng. Nhập dạng 0xxxxxxxxx hoặc +84xxxxxxxxx.</p>
+              )}
             </div>
 
             {deliveryMethod === 'delivery' ? (

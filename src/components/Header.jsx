@@ -28,8 +28,8 @@ const Header = () => {
 
   const navLinks = [
     { name: 'Trang Chủ', route: '/' },
-    { name: 'Tự làm hộp quà', route: '/tu-lam-hop-qua' },
-    { name: 'Bộ Sưu Tập', route: '/bo-suu-tap' },
+    // Tạm ẩn: { name: 'Tự làm hộp quà', route: '/tu-lam-hop-qua' },
+    { name: 'Sản Phẩm', route: '/san-pham' },
     { name: 'Kiểm tra đơn hàng', route: '/kiem-tra-don-hang' },
     { name: 'Giới Thiệu', route: '/gioi-thieu' },
   ];
@@ -85,7 +85,7 @@ const Header = () => {
         {/* Actions (Search, Cart) */}
         <div className="flex items-center space-x-1 sm:space-x-3">
           <button 
-            onClick={() => navigate('/bo-suu-tap')}
+            onClick={() => navigate('/san-pham')}
             className="text-dark hover:text-primary transition-colors w-11 h-11 flex items-center justify-center" aria-label="Tìm kiếm"
           >
             <Search size={22} className="stroke-[2.5]" />

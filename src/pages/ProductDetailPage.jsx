@@ -245,7 +245,7 @@ const ProductDetailPage = ({ onNavigate }) => {
           </Link>
           <span>/</span>
           <Link 
-            to="/bo-suu-tap"
+            to="/san-pham"
             className="hover:text-primary transition-colors"
           >
             Món quà
@@ -450,7 +450,7 @@ const ProductDetailPage = ({ onNavigate }) => {
                   onClick={async () => {
                     const item = await getCartItem();
                     addToCart(item, quantity);
-                    navigate('/checkout');
+                    navigate('/thanh-toan');
                   }}
                   className="flex-1 lg:flex-none h-12 px-3 lg:px-10 border border-[#ee4d2d] bg-[#ee4d2d] text-white font-semibold text-base whitespace-nowrap shadow-sm rounded-sm hover:opacity-90 transition-colors"
                 >

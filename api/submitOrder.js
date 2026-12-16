@@ -1,10 +1,10 @@
 // File: api/submitOrder.js - nhận đơn từ website rồi chuyển sang Google Sheets (link được giấu trong biến môi trường)
 import { getIp, isSameOrigin } from './_auth.js';
+import { normalizePhone } from './_phone.js';
 
 const hits = new Map();
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_REQUESTS = 10;
-const PHONE_REGEX = /^0(3|5|7|8|9)[0-9]{8}$/;
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
@@ -30,10 +30,12 @@ export default async function handler(req, res) {
     !order || typeof order !== 'object' ||
     !order.customer || typeof order.customer !== 'object' ||
     !Array.isArray(order.items) || order.items.length === 0 || order.items.length > 50 ||
-    !PHONE_REGEX.test(String(order.customer.phone || ''))
+    !normalizePhone(order.customer.phone)
   ) {
     return res.status(400).json({ success: false, message: 'Dữ liệu đơn hàng không hợp lệ' });
   }
+  // Lưu SĐT thống nhất dạng 0xxxxxxxxx để tra cứu khớp
+  order.customer.phone = normalizePhone(order.customer.phone);
 
   const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
   if (!scriptUrl) {

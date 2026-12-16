@@ -19,7 +19,7 @@ const Categories = () => {
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-6 lg:gap-8">
           {categories.map((category, index) => (
             <Link 
-              to="/bo-suu-tap" 
+              to="/san-pham" 
               state={{ selectedOccasion: category.title }} 
               key={category.id} 
               className="block"
